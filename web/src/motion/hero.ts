@@ -59,10 +59,50 @@ export function startHero() {
     let w = stage.clientWidth, h = stage.clientHeight;
     let lastStep = '';
 
+    // The Diferencial right after the hero is painted on the caçamba itself: the hero's stage stays on
+    // through it (the hero is lengthened by the Diferencial's locked scroll, which overlaps it) and the
+    // section's own text is laid over the 3D, next to the paint.
+    const dif = root.nextElementSibling?.matches('.dif') ? (root.nextElementSibling as HTMLElement) : null;
+    const far = dif ? {
+      phone: dif.querySelector('.dif__number')?.textContent?.trim() || '',
+      titles: [...dif.querySelectorAll('.dif__h .dif__ink')].map((e) => e.textContent?.trim() || ''),
+    } : undefined;
+    if (dif) { dif.dataset.dif3d = 'on'; dif.dataset.tone = 'concreto'; }
+    const difPanels = dif ? [...dif.querySelectorAll<HTMLElement>('.dif__panel')] : [];
+    const difPanelsBox = dif?.querySelector<HTMLElement>('.dif__panels') ?? null;
+    // leader lines (desktop) from each painted title to its card
+    const leaderSvg = dif && !isMobile() ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : null;
+    const leaders = difPanels.map(() => {
+      if (!leaderSvg) return null;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('pathLength', '1');
+      path.style.strokeDasharray = '1';
+      path.style.strokeDashoffset = '1';
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('r', '4');
+      dot.style.opacity = '0';
+      leaderSvg.append(path, dot);
+      return { path, dot };
+    });
+    if (leaderSvg && dif) {
+      leaderSvg.classList.add('dif__leaders');
+      leaderSvg.setAttribute('aria-hidden', 'true');
+      dif.querySelector('.dif__stage')?.prepend(leaderSvg);
+    }
+    const difCall = dif?.querySelector<HTMLElement>('.dif__call') ?? null;
+    const difHead = dif?.querySelector<HTMLElement>('.dif__head') ?? null;
+    const ext = () => (dif ? Math.max(0, dif.offsetHeight - innerHeight) : 0);
+    let dTarget = 0;
+    const dv = { v: 0 };
+
     const st = ScrollTrigger.create({
-      trigger: root, start: 'top top', end: 'bottom bottom',
+      trigger: root, start: 'top top', end: () => `+=${Math.max(1, root.offsetHeight - innerHeight - ext())}`, invalidateOnRefresh: true,
       onUpdate: (s) => { target = s.progress; },
     });
+    const dst = dif ? ScrollTrigger.create({
+      trigger: dif, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
+      onUpdate: (s) => { dTarget = s.progress; },
+    }) : null;
     const vis = ScrollTrigger.create({
       trigger: root, start: 'top bottom', end: 'bottom top',
       onToggle: (s) => { visible = s.isActive; },
@@ -83,7 +123,7 @@ export function startHero() {
       if (requested) return;
       requested = true;
       import('../scene/truck')
-        .then((m) => m.createTruckScene(canvas, { mobile, base: import.meta.env.BASE_URL }))
+        .then((m) => m.createTruckScene(canvas, { mobile, base: import.meta.env.BASE_URL, far }))
         .then((s) => {
           if (dead) { s.dispose(); return; }
           scene = s;
@@ -98,7 +138,12 @@ export function startHero() {
           canvas.classList.add('is-ready');
           maybeDrive();
         })
-        .catch(() => { html.classList.remove('gl-on'); html.classList.add('no-gl'); });
+        .catch(() => {
+          html.classList.remove('gl-on'); html.classList.add('no-gl');
+          // no 3D after all: the Diferencial goes back to its own blue section
+          if (dif) { delete dif.dataset.dif3d; dif.dataset.tone = 'azul'; }
+          ScrollTrigger.refresh();
+        });
     };
     if (!(first && mobile)) load();
     let waitTimer = 0;
@@ -118,8 +163,10 @@ export function startHero() {
       const r = gsap.ticker.deltaRatio();
       p.v += (target - p.v) * (1 - Math.pow(0.82, r));
       if (Math.abs(target - p.v) < 0.0002) p.v = target;
+      dv.v += (dTarget - dv.v) * (1 - Math.pow(0.84, r));
+      if (Math.abs(dTarget - dv.v) < 0.0002) dv.v = dTarget;
       if (!visible) return;
-      const P = p.v;
+      const P = p.v, Dp = dv.v;
 
       // title leaves as the operation starts; UI steps aside for the annotations
       const k = range(P, 0.03, 0.14);
@@ -132,14 +179,16 @@ export function startHero() {
       for (const [at, l] of STEPS) if (P >= at) label = l;
       if (label !== lastStep) { step.textContent = label; lastStep = label; }
       meter.style.transform = `scaleX(${P})`;
-      html.dataset.head = P > (mobile ? 0.978 : 0.972) ? 'azul' : 'concreto';
+      html.dataset.head = !dif && P > (mobile ? 0.978 : 0.972) ? 'azul' : 'concreto';
 
       if (!scene) return;
       scene.state.p = P;
+      scene.state.d = Dp;
       scene.state.t = time;
       scene.state.mx = idle.x;
       scene.state.my = idle.y;
       scene.render();
+      if (dif) placeDif(Dp);
 
       // annotations pinned to the landed caçamba
       const rect = scene.cacambaRect(w, h);
@@ -190,17 +239,79 @@ export function startHero() {
 
       // the camera dives to the caçamba's floor (azul, drawn in 3D); once it fills the frame the DOM
       // azul takes over invisibly and the next section continues the same color
-      steel.style.opacity = String(mobile ? range(P, 0.978, 0.992) : range(P, 0.972, 0.988));
+      steel.style.opacity = dif ? '0' : String(mobile ? range(P, 0.978, 0.992) : range(P, 0.972, 0.988));
     };
+
+    // the Diferencial's text, laid over the 3D next to the paint
+    function placeDif(Dp: number) {
+      const lay = scene?.farLayout(w, h);
+      if (!dif || !lay) return;
+      const g = mobile ? 16 : 32;
+      // the head comes in once the camera is parked; everything steps aside as it pulls back
+      const out = 1 - range(Dp, 0.88, 0.93);
+      if (difHead) difHead.style.opacity = String(range(Dp, 0, 0.05) * out);
+      // the phone: a transparent call target over the painted number
+      const ph = lay.items[0];
+      if (difCall) {
+        difCall.style.transform = `translate3d(${Math.round(ph.left)}px, ${Math.round(ph.top)}px, 0)`;
+        difCall.style.width = `${Math.round(ph.right - ph.left)}px`;
+        difCall.style.height = `${Math.round(ph.bottom - ph.top)}px`;
+        difCall.style.visibility = Dp > 0.2 && out > 0.5 ? 'visible' : 'hidden';
+      }
+      // the differentials as spec cards under the caçamba (phones: a column of compact cards)
+      if (mobile && difPanelsBox) difPanelsBox.style.transform = `translate3d(0, ${Math.round(lay.bottom + 24)}px, 0)`;
+      // desktop: cards centred under their painted titles, the outer ones pushed out just enough not to collide
+      const gap = 28;
+      const colW = Math.min(320, (w - 2 * g - 2 * gap) / 3);
+      const cols = lay.items.slice(1).map((it) => it.x);
+      if (!mobile && cols.length === 3) {
+        cols[0] = Math.min(cols[0], cols[1] - colW - gap);
+        cols[2] = Math.max(cols[2], cols[1] + colW + gap);
+      }
+      const cardTop = lay.bottom + 62;
+      difPanels.forEach((el, i) => {
+        const it = lay.items[i + 1];
+        const [a, b] = lay.win[i + 1] || [0, 1];
+        // the leader draws once the title is painted, then the card is set down at its end
+        const lk = range(Dp, a + (b - a) * 0.72, a + (b - a) * 0.9) * out;
+        const k = range(Dp, a + (b - a) * 0.82, b) * out;
+        const settle = 1 - Math.pow(1 - k, 3);
+        el.style.opacity = Math.min(1, k * 1.6).toFixed(3);
+        el.style.visibility = k > 0.01 ? 'visible' : 'hidden';
+        if (!it) return;
+        if (mobile) {
+          el.style.transform = `translate3d(0, ${Math.round((1 - settle) * 14)}px, 0)`;
+          return;
+        }
+        el.style.width = `${Math.round(colW)}px`;
+        const cx = Math.min(Math.max(g + colW / 2, cols[i] ?? it.x), w - g - colW / 2);
+        el.style.transform = `translate3d(${Math.round(cx - colW / 2)}px, ${Math.round(cardTop - (1 - settle) * 22)}px, 0)`;
+        // leader: from the caçamba's foot under the painted title (not across the number), across, down to the card
+        const lead = leaders[i];
+        if (lead) {
+          const x0 = it.x, y0 = lay.bottom + 10, yb = lay.bottom + 34;
+          lead.path.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)} V${yb.toFixed(1)} H${cx.toFixed(1)} V${(cardTop - 2).toFixed(1)}`);
+          lead.path.style.strokeDashoffset = String(1 - lk);
+          lead.dot.setAttribute('cx', x0.toFixed(1));
+          lead.dot.setAttribute('cy', y0.toFixed(1));
+          lead.dot.style.opacity = String(Math.min(1, lk * 3));
+        }
+      });
+    }
     gsap.ticker.add(tick);
 
     return () => {
       dead = true;
       gsap.ticker.remove(tick);
       ro.disconnect();
-      st.kill(); vis.kill();
+      st.kill(); vis.kill(); dst?.kill();
       scene?.dispose();
       scene = null;
+      if (dif) {
+        delete dif.dataset.dif3d; dif.dataset.tone = 'azul';
+        for (const el of [difHead, difCall, difPanelsBox, ...difPanels]) if (el) el.style.cssText = '';
+        leaderSvg?.remove();
+      }
       clearTimeout(waitTimer);
       html.classList.remove('gl-on', 'no-gl', 'gl-wait');
       delete html.dataset.head;

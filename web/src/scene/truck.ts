@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { paintCacamba } from './paint';
+import { paintCacamba, paintFarSide } from './paint';
 import { createLoad } from './load';
 
 // ---------- rig (tuned against the models) ----------
@@ -33,6 +33,7 @@ export type SceneState = {
   p: number; // scroll progress through the delivery 0..1
   q: number; // carga mode: scroll progress through the loading 0..1
   enter: number; // intro drive-in 0..1
+  d: number; // Diferencial: the far side being painted 0..1 (after p = 1)
   t: number; // seconds (idle)
   mx: number; // pointer -0.5..0.5 (lagged)
   my: number;
@@ -70,7 +71,7 @@ function centered(src: THREE.Object3D, s: number) {
   return g;
 }
 
-export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile: boolean; base: string; mode?: 'hero' | 'carga' }) {
+export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile: boolean; base: string; mode?: 'hero' | 'carga'; far?: { phone: string; titles: string[] } }) {
   const carga = opts.mode === 'carga';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, opts.mobile || opts.mode === 'carga' ? 1.5 : 1.75));
@@ -206,17 +207,20 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   const cacRoot = new THREE.Group();
   cacRoot.add(cacamba);
   scene.add(cacRoot);
-  // the caçamba's floor, painted in the page's azul (unlit, untoned: identical to the DOM color) and
-  // faded in during the dive, so the next section is literally at the bottom of the caçamba
+  // the plain far side, washed in the page's azul (unlit, untoned: identical to the DOM color) once it
+  // fills the frame, so the next section is literally that side of the caçamba
   const portal = new THREE.Mesh(
-    new THREE.PlaneGeometry(cSize.x * 0.72, cSize.z * 0.8),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#1c3d93'), toneMapped: false, transparent: true, opacity: 0 }),
+    new THREE.PlaneGeometry(cSize.x * 0.9, cSize.y * 1.1),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#1c3d93'), toneMapped: false, transparent: true, opacity: 0, depthTest: false }),
   );
-  portal.rotation.x = -Math.PI / 2;
-  portal.position.y = -cSize.y / 2 + 0.16;
+  portal.rotation.y = Math.PI; // faces −Z
+  portal.position.z = -cSize.z / 2 - 0.05;
   portal.renderOrder = 2;
   cacRoot.add(portal);
   cacRoot.add(await paintCacamba(cacRoot, cSize, renderer)); // JM fleet paint, projected while at the origin
+  // the plain far side, painted live during the Diferencial (also projected while at the origin)
+  const far = opts.far && !carga ? await paintFarSide(cacRoot, cSize, renderer, opts.far) : null;
+  if (far) cacRoot.add(far.group);
 
   // chains: hook → two lugs per side
   const chainGeo = new THREE.BufferGeometry();
@@ -267,7 +271,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   let swingVel = 0;
   let swingAng = 0;
 
-  const state: SceneState = { p: 0, q: 0, enter: 1, t: 0, mx: 0, my: 0 };
+  const state: SceneState = { p: 0, q: 0, enter: 1, d: 0, t: 0, mx: 0, my: 0 };
 
   // ---------- carga mode: the truck collects the three accepted materials ----------
   // stops along the street (truck x), the waves of material, and the camera for each stop
@@ -353,6 +357,18 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     sun.position.set(camLook.x - 8, 16, 10);
   }
   const camPos = new THREE.Vector3();
+  let orbit = 0; // 0 → 1: the camera goes round to the caçamba's far side (end of the hero)
+  // the frame's half height when parked in front of the far side. Phones: the side spans ~94% of the width.
+  // Desktop: the side takes ~30% of the height (~25% on short screens) and at most ~80% of the width, so
+  // the page's head fits above it and the differentials' cards below.
+  function parkHalf() {
+    if (opts.mobile) return Math.max((cSize.x / 2) * 1.06 / aspect, cSize.y * 1.2);
+    const fh = viewH < 700 ? 0.25 : 0.3;
+    return Math.max((cSize.x / 2) * 1.25 / aspect, cSize.y / (2 * fh));
+  }
+  // where the parked side's centre sits on the screen (0 top … 1 bottom)
+  const parkY = () => (opts.mobile ? 0.38 : viewH < 700 ? 0.36 : 0.4);
+  let viewH = 900;
   const camLook = new THREE.Vector3();
   let aspect = 1;
 
@@ -375,14 +391,69 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     camPos.copy(off0).lerp(off1, a).lerp(off2, b);
     camPos.multiplyScalar(lerp(fit, 1, b));
     camPos.add(camLook);
-    // into the caçamba: rise over it, then dive to its floor (the floor is the next section's blue)
-    const c1 = inOut(range(p, PHASE.push[0], 0.93));
-    const c2 = inOut(range(p, 0.915, 0.98));
-    const k = m ? 1.45 : 1;
-    camLook.lerp(new THREE.Vector3(landed.x, 0.1, 0), c1).lerp(new THREE.Vector3(landed.x, 0.1, -0.04), c2);
-    camPos.lerp(new THREE.Vector3(landed.x, cSize.y + 4.2 * k, 0.35), c1) // overhead, looking into the opening
-      .lerp(new THREE.Vector3(landed.x, 0.62, 0.05), c2);
+    // around the caçamba, past its painted end, to its plain far side (−Z), then in until that steel fills
+    // the frame: the next section (Diferencial) is painted on that side
+    orbit = inOut(range(p, PHASE.push[0], 0.955));
+    const close = inOut(range(p, 0.9, 0.975));
+    if (orbit > 0) {
+      const center = new THREE.Vector3(landed.x, cSize.y * 0.5, 0);
+      const rel = camPos.clone().sub(center);
+      const r0 = Math.hypot(rel.x, rel.z), th0 = Math.atan2(rel.z, rel.x);
+      const th1 = -Math.PI / 2; // decreasing from the front: passes the +X end
+      const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      // far side painted live: park framing the whole side (room above and below for the page's text);
+      // otherwise close in until the steel fills the frame
+      const half = far ? parkHalf() : Math.min(cSize.y * 0.34, (cSize.x * 0.34) / aspect);
+      const r1 = cSize.z / 2 + half / tanHalf;
+      const rMid = Math.max(r1 + 2.5, Math.min(r0, m ? 11 : 9));
+      const th = lerp(th0, th1, orbit);
+      const r = lerp(lerp(r0, rMid, orbit), r1, close);
+      camPos.set(center.x + r * Math.cos(th), center.y + lerp(rel.y, 0, orbit), r * Math.sin(th));
+      // parked: the side sits a little above the middle (the panels' text goes under it)
+      const lift = far ? half * (0.5 - parkY()) * 2 : 0;
+      camLook.lerp(new THREE.Vector3(landed.x, cSize.y * 0.5 - lift * close, -cSize.z / 2), orbit);
+      camPos.y -= lift * close;
+    }
     void c; void off3;
+  }
+
+  // ---------- Diferencial: the far side is painted, then the camera steps back ----------
+  // d windows: the phone number, then each title; the camera breathes a little while parked and pulls
+  // back to a rear 3/4 at the end, to show the freshly painted side on the whole caçamba
+  // painting 0.04–0.7, then a pause to read (0.7–0.9), then the camera steps back (0.9–1)
+  const D_ITEMS = (n: number): [number, number][] => {
+    const out: [number, number][] = [[0.04, 0.25]];
+    const span = 0.45 / Math.max(1, n - 1);
+    for (let i = 1; i < n; i++) out.push([0.25 + (i - 1) * span, 0.25 + i * span]);
+    return out;
+  };
+  const dWin = far ? D_ITEMS(far.items.length) : [];
+  function diferencial(d: number) {
+    if (!far) return;
+    far.set(dWin.map(([a, b]) => range(d, a, b)));
+    const back = inOut(range(d, 0.9, 1));
+    if (back > 0) {
+      const center = new THREE.Vector3(landed.x, cSize.y * 0.5, 0);
+      const rel = camPos.clone().sub(center);
+      const r0 = Math.hypot(rel.x, rel.z), th0 = Math.atan2(rel.z, rel.x);
+      const th = lerp(th0, th0 + (opts.mobile ? 0.5 : 0.62), back); // towards the +X end
+      const r = lerp(r0, r0 * (opts.mobile ? 1.25 : 1.45), back);
+      camPos.set(center.x + r * Math.cos(th), camPos.y + back * (opts.mobile ? 1.6 : 1.3), r * Math.sin(th));
+      camLook.lerp(new THREE.Vector3(landed.x, cSize.y * 0.45, 0), back);
+    }
+  }
+  /** Screen positions of the far side's items (for the page's text next to the paint). */
+  function farLayout(w: number, h: number) {
+    if (!far) return null;
+    const c = cacRoot.position;
+    const L = cSize.x, H = cSize.y, W = cSize.z;
+    const pt = (cx: number, cy: number) => project(c.x + L / 2 - cx, c.y + H / 2 - cy, -W / 2, w, h);
+    const items = far.items.map((it) => {
+      const a = pt(it.cx - it.maxW / 2, it.cy - it.cap / 2), b = pt(it.cx + it.maxW / 2, it.cy + it.cap / 2);
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, left: Math.min(a.x, b.x), right: Math.max(a.x, b.x), top: Math.min(a.y, b.y), bottom: Math.max(a.y, b.y) };
+    });
+    const tl = pt(0, 0), br = pt(L, H);
+    return { items, top: Math.min(tl.y, br.y), bottom: Math.max(tl.y, br.y), left: Math.min(tl.x, br.x), right: Math.max(tl.x, br.x), win: dWin };
   }
 
   function update() {
@@ -458,20 +529,22 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     const breathe = 1 - range(p, PHASE.push[0], PHASE.push[0] + 0.1);
     camPos.x += (mx * 1.6 + Math.sin(t * 0.25) * 0.25) * breathe;
     camPos.y += (-my * 0.8 + Math.sin(t * 0.33) * 0.1) * breathe;
+    if (far) diferencial(state.d);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    const dive = range(p, PHASE.push[0], 1);
+    const dive = far ? 0 : range(p, PHASE.push[0], 1);
     camera.near = lerp(0.5, 0.03, dive);
     camera.updateProjectionMatrix();
-    const po = opts.mobile ? smooth(range(p, 0.958, 0.978)) : smooth(range(p, 0.948, 0.972)); // only once the floor fills the frame: a color wash, not a shape
+    const po = far ? 0 : smooth(range(p, 0.962, 0.978)); // only once the side fills the frame: a color wash, not a shape
     (portal.material as THREE.MeshBasicMaterial).opacity = po;
     portal.visible = po > 0.001;
     sunTarget.position.set(camLook.x, 0, 0);
-    sun.position.set(camLook.x - 8, 16, 10);
+    sun.position.set(camLook.x - 8, 16, lerp(10, -10, orbit)); // the light comes round with the camera
   }
 
   function resize(w: number, h: number) {
     aspect = w / h;
+    viewH = h;
     renderer.setSize(w, h, false);
     camera.aspect = aspect;
     // carga: the truck sits right of the text column on desktop, high above the text on phones
@@ -516,7 +589,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     });
   }
 
-  return { state, render, resize, project, cacambaRect, dispose, landed, cSize };
+  return { state, render, resize, project, cacambaRect, farLayout, dispose, landed, cSize };
 }
 
 export type TruckScene = Awaited<ReturnType<typeof createTruckScene>>;

@@ -1,5 +1,6 @@
 ---
 import { site, contato, footer, empresa, servicos, hero } from '../data/site';
+import { logo } from '../data/logo';
 interface Props { cta?: boolean; about?: boolean }
 const { cta = true, about = true } = Astro.props;
 const year = new Date().getFullYear();
@@ -25,8 +26,8 @@ const year = new Date().getFullYear();
 
   <div class="foot wrap">
     <div class="foot__about">
-      <a class="brand" href="/">
-        <img class="brand__logo" src="/img/logo-jm.svg" width="1360" height="968" alt="JM Caçambas BH" />
+      <a class="brand" href="/" aria-label="JM Caçambas BH, página inicial">
+        <svg class="brand__logo" viewBox={logo.viewBox} aria-hidden="true"><use href="#jm-logo" /></svg>
       </a>
       {about && <p class="foot__text">{empresa.about}</p>}
       <ul class="foot__social">

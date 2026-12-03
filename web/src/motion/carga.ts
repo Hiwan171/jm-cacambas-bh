@@ -42,7 +42,12 @@ export function startCarga() {
     let w = stage.clientWidth, h = stage.clientHeight;
     const q = { v: 0 };
 
-    const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { target = s.progress; } });
+    // the timeline ends before the --tail (locked scroll the next section may add), so the stage holds its last frame there
+    const tail = () => parseFloat(root.style.getPropertyValue('--tail')) || 0;
+    const st = ScrollTrigger.create({
+      trigger: root, start: 'top top', end: () => `+=${Math.max(1, root.offsetHeight - innerHeight - tail())}`, invalidateOnRefresh: true,
+      onUpdate: (s) => { target = s.progress; },
+    });
     const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
     const load = () => {
       import('../scene/truck')

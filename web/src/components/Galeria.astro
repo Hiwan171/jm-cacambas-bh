@@ -1,27 +1,35 @@
 ---
 // Photo gallery. Static: a grid. With motion allowed (motion/gallery.ts sets [data-carousel]) the
-// section locks, the photos turn on a tilted ring around the giant title, then fly one by one
-// into the same grid. Ring copies (to fill the circle) are hidden from assistive tech.
+// section locks: the two title words come in from opposite sides and cross, while the photos run as
+// one band along an S through space (in low from the left, back to the right, past the camera, out
+// top right). Then they come back one by one and settle in the same grid. The band copies (to make
+// it long enough) are hidden from assistive tech.
 import { Image } from 'astro:assets';
 import { empresa } from '../data/site';
 import { photos } from '../data/photos';
 interface Props { link?: boolean }
 const { link = true } = Astro.props;
 const items = empresa.photos;
+const [w1, ...rest] = empresa.gallery.split(' ');
+const w2 = rest.join(' ');
 ---
 <section class:list={['gal', { 'gal--full': !link }]} data-tone="concreto" aria-labelledby="gal-title" data-gal>
   <div class="gal__stage">
+    <div class="gal__head wrap" data-gal-head>
+      <p class="plaqueta gal__kicker" data-gal-kicker>{link ? 'JM Caçambas BH' : 'Belo Horizonte MG'}</p>
+      <h2 id="gal-title" class="stencil gal__title">
+        <span class="gal__word gal__word--a" data-gal-word data-split="chars">{w1}</span>
+        {' '}
+        <span class="gal__word gal__word--b" data-gal-word data-split="chars">{w2}</span>
+      </h2>
+    </div>
     <div class="gal__scene" data-gal-scene>
       <span class="gal__orbit" aria-hidden="true" data-gal-orbit></span>
       <span class="gal__orbit" aria-hidden="true" data-gal-orbit></span>
-      <div class="gal__head wrap" data-gal-head>
-        <p class="plaqueta gal__kicker">{link ? 'JM Caçambas BH' : 'Belo Horizonte MG'}</p>
-        <h2 id="gal-title" class="stencil gal__title" data-split="chars">{empresa.gallery}</h2>
-      </div>
       <ul class="gal__wall wrap">
-        {items.map((p, i) => (
+        {items.map((p) => (
           <li class="gal__card" data-gal-card>
-            <figure class="gal__frame">
+            <figure class="gal__frame" data-water>
               <Image src={photos[p.photo]} alt={p.alt} widths={[400, 640, 900]} sizes="(max-width: 767px) 46vw, 30vw" loading="lazy" decoding="async" />
             </figure>
           </li>
@@ -43,11 +51,6 @@ const items = empresa.photos;
             </figure>
           </div>
         ))}
-        {link && (
-          <div class="gal__card gal__card--twin gal__card--tile" data-gal-twin>
-            <span class="gal__tile"><span class="stencil gal__tile-t">{empresa.title}</span></span>
-          </div>
-        )}
       </div>
     </div>
   </div>

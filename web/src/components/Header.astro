@@ -1,46 +1,71 @@
 ---
+// Header: the real JM logo without its blue box (yellow CAÇAMBAS with the logo's dark outline), the main action and
+// the menu. The pages live in the full-screen menu (the side of a caçamba: blue steel, ribs), with the contacts.
 import { nav, site, hero } from '../data/site';
+import { logo } from '../data/logo';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- "submerged" photos on touch screens (motion/water.ts): a calm fractal-noise ripple on every photo
+       (fine pointers get the WebGL version, motion/waterGL.ts) -->
+  <filter id="jm-water-calm" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence id="jm-water-calm-noise" type="fractalNoise" baseFrequency="0.007 0.018" numOctaves="1" seed="9" result="n" />
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+  <symbol id="jm-logo" viewBox={logo.viewBox}>
+    <path fill="#1f2030" d={logo.ink} /><path fill="#fff" d={logo.white} /><path fill="#fff200" d={logo.jm} /><path fill="#fff200" stroke="#1f2030" stroke-width="11" stroke-linejoin="round" paint-order="stroke" d={logo.cacambas} />
+  </symbol>
+</svg>
+
 <header class="site-header">
-  <a class="brand" href="/">
-    <img class="brand__logo" src="/img/logo-jm.svg" width="1360" height="968" alt="JM Caçambas BH" />
+  <a class="brand" href="/" aria-label="JM Caçambas BH, página inicial">
+    <svg class="brand__logo" viewBox={logo.viewBox} aria-hidden="true"><use href="#jm-logo" /></svg>
   </a>
-  <nav class="nav" aria-label="Principal">
-    <ul class="nav__list">
-      {nav.filter((n) => n.href !== '/').map((n) => (
+  <div class="site-header__actions">
+    <a class="btn btn--azul head-cta" href={site.whatsapp} target="_blank" rel="noopener">
+      <span class="roll"><span>{hero.cta}</span><span aria-hidden="true">{hero.cta}</span></span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+      <span class="menu-btn__t">Menu</span>
+      <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" data-menu data-lenis-prevent hidden>
+  <div class="menu__top">
+    <a class="brand" href="/" aria-label="JM Caçambas BH, página inicial">
+      <svg class="brand__logo" viewBox={logo.viewBox} aria-hidden="true"><use href="#jm-logo" /></svg>
+    </a>
+    <button class="menu-btn menu__close" type="button" data-menu-close>
+      <span class="menu-btn__t">Fechar</span>
+      <span class="menu-btn__bars is-x" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <nav class="menu__nav" aria-label="Principal">
+    <ul class="menu__list">
+      {nav.map((n, i) => (
         <li>
-          <a class="nav__link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
-            <span class="roll"><span>{n.label}</span><span aria-hidden="true">{n.label}</span></span>
+          <a class="menu__link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
+            <span class="menu__i plaqueta num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="menu__t">{n.label}</span>
           </a>
         </li>
       ))}
     </ul>
-    <a class="btn btn--azul" href={site.whatsapp} target="_blank" rel="noopener">
-      <span class="roll"><span>{hero.cta}</span><span aria-hidden="true">{hero.cta}</span></span>
-    </a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
-      Menu
-      <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span>
-    </button>
   </nav>
-</header>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" data-menu hidden>
-  <div class="menu__top">
-    <a class="brand" href="/">
-      <img class="brand__logo" src="/img/logo-jm.svg" width="1360" height="968" alt="JM Caçambas BH" />
-    </a>
-    <button class="menu__close" type="button" data-menu-close>Fechar</button>
+  <div class="menu__side">
+    <p class="plaqueta menu__k">Fale com a JM</p>
+    <dl class="menu__contacts">
+      <div><dt class="plaqueta">WhatsApp</dt><dd><a class="stencil num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a></dd></div>
+      <div><dt class="plaqueta">Fixo</dt><dd><a class="stencil num" href={site.phones.fixed.href}>{site.phones.fixed.label}</a></dd></div>
+      <div><dt class="plaqueta">E-mail</dt><dd><a class="link" href={`mailto:${site.emails[0]}`}>{site.emails[0]}</a></dd></div>
+    </dl>
+    <a class="btn btn--amarelo btn--lg menu__cta" href={site.whatsapp} target="_blank" rel="noopener">{hero.cta}</a>
   </div>
-  <ul class="menu__list">
-    {nav.map((n) => (
-      <li><a class="menu__link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>
-    ))}
-  </ul>
-  <div class="menu__foot">
-    <a class="num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a>
-    <a class="btn btn--amarelo btn--lg" href={site.whatsapp} target="_blank" rel="noopener">{hero.cta}</a>
-  </div>
+
+  <p class="plaqueta menu__foot num" aria-hidden="true"><span>JM Caçambas BH</span><span>CNPJ {site.cnpj}</span><span>Belo Horizonte MG</span></p>
 </div>

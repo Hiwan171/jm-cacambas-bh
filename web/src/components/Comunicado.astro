@@ -1,28 +1,70 @@
 ---
-import { comunicado, site } from '../data/site';
-import { hero } from '../data/site';
+// Cuidado com golpes: "área isolada". After the Zona Hipercentral the way in is the keyhole of the door's padlock
+// (motion/comunicado.ts): the camera dives into it and through it the red room, an alarm light turning (beacon) and
+// ATENÇÃO. The section opens on a locked screen where two construction caution tapes,
+// printed "CUIDADO COM GOLPES", are pulled across in an X over a giant ATENÇÃO (motion/comunicado.ts). Below:
+// the notice (copy kept), a checker ("Verifique antes de pagar": does a number, Pix key, e-mail or site match an
+// official channel?) that stamps its answer, and the official channels as an ID card. Without JS the tapes sit
+// crossed and the checker stays hidden (the official list is all there).
+import { comunicado, site, hero } from '../data/site';
 interface Props { h?: 'h1' | 'h2'; payment?: boolean }
 const { h = 'h2', payment = true } = Astro.props;
 const H = h;
+const runs = Array.from({ length: 7 });
 ---
-<section class="com" data-tone="vermelho" aria-labelledby="com-title">
-  <div class="com__head wrap">
-    <p class="stencil com__alert" aria-hidden="true">{comunicado.alert}</p>
-    <H id="com-title" class="stencil com__title" data-split="chars"><span class="sr-only">{comunicado.alert} </span>{comunicado.title}</H>
+<section class="com" data-tone="vermelho" aria-labelledby="com-title" data-com>
+  <div class="com__intro" data-com-intro>
+    <div class="com__stage" data-com-stage>
+      <H id="com-title" class="sr-only">{comunicado.alert} {comunicado.title}</H>
+      <span class="com__beacon" aria-hidden="true" data-com-beacon></span>
+      <p class="stencil com__alert" aria-hidden="true" data-com-alert>{comunicado.alert}</p>
+      <div class="com__tapes" aria-hidden="true">
+        {['a', 'b'].map((k) => (
+          <div class={`com__tape com__tape--${k}`} data-com-tape={k}>
+            <div class="com__tape-body" data-com-body>
+              <div class="com__tape-run" data-com-run>
+                {runs.map(() => <><i class="com__hatch"></i><span class="stencil com__tape-t">{comunicado.title}</span></>)}
+              </div>
+            </div>
+            <span class="com__roll" data-com-roll></span>
+          </div>
+        ))}
+      </div>
+      <p class="plaqueta com__sub" data-com-sub>{comunicado.subtitle}</p>
+    </div>
   </div>
 
   <div class="com__body wrap grid">
     <div class="com__left">
-      <p class="plaqueta com__sub">{comunicado.subtitle}</p>
-      <p class="lead com__intro">{comunicado.intro}</p>
+      <p class="lead com__intro-t">{comunicado.intro}</p>
       <ul class="com__dont">
         {comunicado.dont.map((d) => <li>{d}</li>)}
       </ul>
       <p class="com__confirm">{comunicado.confirm}</p>
     </div>
 
+    <form class="com__verify" data-com-verify hidden novalidate>
+      <p class="plaqueta com__verify-k">Verificador JM</p>
+      <h3 class="stencil com__verify-t">Verifique antes de pagar</h3>
+      <p class="com__verify-p">Recebeu mensagem, ligação ou cobrança em nome da JM? Cole aqui o número, a chave Pix, o e-mail ou o site.</p>
+      <label class="sr-only" for="com-q">Número, chave Pix, e-mail ou site para verificar</label>
+      <div class="com__verify-row">
+        <input class="com__q" id="com-q" name="q" type="text" autocomplete="off" spellcheck="false" placeholder="Ex.: (31) 9 0000-0000" data-com-q />
+        <button class="btn btn--azul com__go" type="submit">Verificar</button>
+      </div>
+      <div class="com__result" data-com-result aria-live="polite">
+        <p class="stencil com__stamp" data-com-stamp></p>
+        <p class="com__msg" data-com-msg>O resultado aparece aqui, carimbado.</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="com__id wrap">
     <div class="com__card" data-reveal="drop">
-      <p class="plaqueta com__card-k">{comunicado.channelsTitle}</p>
+      <div class="com__card-head">
+        <p class="plaqueta com__card-k">{comunicado.channelsTitle}</p>
+        <span class="com__seal stencil" aria-hidden="true">Oficial<br />JM</span>
+      </div>
       <dl class="com__channels">
         <div><dt class="plaqueta">WhatsApp / Celular:</dt><dd><a class="stencil num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a></dd></div>
         <div><dt class="plaqueta">Telefone Fixo:</dt><dd><a class="stencil num" href={site.phones.fixed.href}>{site.phones.fixed.label}</a></dd></div>

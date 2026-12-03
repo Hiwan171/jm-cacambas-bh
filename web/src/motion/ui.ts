@@ -1,7 +1,6 @@
-// Page-level UI: menu overlay (focus trap, Escape), live Hipercentro status, painted numbers.
+// Page-level UI: menu overlay (focus trap, Escape), painted numbers. (Hipercentro status: motion/hiper.ts)
 import { gsap } from 'gsap';
 import { onPage, stopScroll, startScroll, prefersReducedMotion, ease } from '../engine';
-import { hipercentroOpen } from '../data/rules';
 
 function menu() {
   const panel = document.querySelector<HTMLElement>('[data-menu]');
@@ -26,7 +25,10 @@ function menu() {
     openBtn.setAttribute('aria-expanded', 'true');
     stopScroll();
     document.addEventListener('keydown', onKey);
-    if (!prefersReducedMotion()) gsap.from(panel.querySelectorAll('.menu__link'), { yPercent: 100, autoAlpha: 0, duration: 0.8, stagger: 0.05, ease: ease.out, delay: 0.15 });
+    if (!prefersReducedMotion()) {
+      gsap.from(panel.querySelectorAll('.menu__link'), { yPercent: 100, autoAlpha: 0, duration: 0.8, stagger: 0.06, ease: ease.out, delay: 0.2 });
+      gsap.from(panel.querySelectorAll('.menu__side > *, .menu__foot'), { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.06, ease: ease.out, delay: 0.35 });
+    }
     setTimeout(() => closeBtn.focus(), 50);
   };
   const close = () => {
@@ -52,40 +54,6 @@ function menu() {
   };
 }
 
-function bhNow() {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
-  const get = (t: string) => parts.find((p) => p.type === t)?.value || '0';
-  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  return { day, hour: +get('hour') % 24, minute: +get('minute') };
-}
-
-function status() {
-  const el = document.querySelector<HTMLElement>('[data-hiper-status]');
-  const grid = document.querySelector<HTMLElement>('[data-hiper-grid]');
-  if (!el && !grid) return;
-  const update = () => {
-    const { day, hour, minute } = bhNow();
-    const open = hipercentroOpen(day, hour);
-    if (el) {
-      el.dataset.state = open ? 'open' : 'closed';
-      const label = el.querySelector('[data-hiper-label]');
-      const next = day === 6 ? '14 hr' : '20 hr';
-      if (label) label.textContent = open ? 'Agora, em BH: horário liberado no hipercentro' : `Agora, em BH: fora do horário. Libera às ${next}`;
-      const clock = el.querySelector('[data-hiper-clock]');
-      if (clock) clock.textContent = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-    }
-    if (grid) {
-      grid.querySelectorAll<HTMLElement>('[data-cell]').forEach((c) => {
-        const [d, hh] = c.dataset.cell!.split('-').map(Number);
-        c.classList.toggle('is-now', d === day && hh === hour);
-      });
-    }
-  };
-  update();
-  const id = setInterval(update, 30_000);
-  return () => clearInterval(id);
-}
-
 // big painted numbers: the stencil is sprayed on from left to right as it enters
 function paint() {
   if (prefersReducedMotion()) return;
@@ -99,7 +67,7 @@ function paint() {
 
 export function startUi() {
   onPage(() => {
-    const offs = [menu(), status()].filter(Boolean) as (() => void)[];
+    const offs = [menu()].filter(Boolean) as (() => void)[];
     paint();
     return () => offs.forEach((f) => f());
   });

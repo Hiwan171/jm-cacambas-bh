@@ -1,29 +1,54 @@
 ---
+// Diferencial: "pintado no molde". The section is the side of a JM caçamba: blue steel split into panels by
+// vertical ribs, JM + CNPJ on top, the fixed line painted across, and one differential per panel. On desktop the
+// stage locks and each item is painted the way JM paints its caçambas (motion/diferencial.ts): a stencil plate
+// slides in, the spray passes, the plate is lifted off. On mobile each item is painted as it comes in.
+// Static / reduced motion: the painted side as it ends up (the plates are only added by the script).
 import { diferencial, site } from '../data/site';
 interface Props { only?: string[]; headingLevel?: 'h2' | 'h3' }
 const { only } = Astro.props;
 const items = only ? diferencial.items.filter((i) => only.includes(i.title)) : diferencial.items;
+// one pictogram per differential (stroke icons, 24 grid)
+const iconOf = (t: string) => (/online/i.test(t) ? 'online' : /segur/i.test(t) ? 'seguranca' : 'experiencia');
+const icons: Record<string, string> = {
+  // a chat bubble with a phone handset: order on WhatsApp
+  online: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 19.6l1.1-3.6A8.4 8.4 0 1 1 8.4 19z"/><path d="M9.2 8.6c.2-.5.6-.6 1-.5l.9 1.9-.7.9c.6 1.2 1.6 2.2 2.8 2.8l.9-.7 1.9.9c.1.4 0 .8-.5 1-1.6.9-6.5-2.4-6.3-7.3z"/></svg>',
+  // a hard hat: a qualified crew
+  seguranca: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5h18"/><path d="M4.5 17.5v-2.2a7.5 7.5 0 0 1 15 0v2.2"/><path d="M10 8.2V6h4v2.2"/><path d="M12 6v5.5"/></svg>',
+  // a calendar with a tick: years on the market
+  experiencia: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="0.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2.4 2.3 4.6-4.6"/></svg>',
+};
 ---
-<section class="dif" data-tone="azul" aria-labelledby="dif-title">
-  <div class="dif__head wrap">
-    <p class="plaqueta dif__kicker">{diferencial.kicker}</p>
-    <h2 id="dif-title" class="stencil dif__title" data-split="chars">{diferencial.title}</h2>
-  </div>
+<section class="dif" data-tone="azul" aria-labelledby="dif-title" data-dif>
+  <div class="dif__stage" data-dif-stage>
+    <div class="dif__head wrap">
+      <div class="dif__mark">
+        <p class="plaqueta dif__kicker">{diferencial.kicker}</p>
+        <h2 id="dif-title" class="stencil dif__title" data-split="chars">{diferencial.title}</h2>
+      </div>
+      <p class="dif__stamp plaqueta num" aria-hidden="true"><span>JM</span><span>CNPJ {site.cnpj}</span></p>
+    </div>
 
-  <div class="dif__paint wrap">
-    <p class="dif__stamp plaqueta num" aria-hidden="true"><span>JM</span><span>{site.cnpj}</span></p>
-    <a class="dif__call" href={site.phones.fixed.href} aria-label={`Ligar para ${site.phones.fixed.label}`}><span class="dif__number stencil" data-paint>3295-6000</span></a>
-  </div>
+    <div class="dif__phone wrap">
+      <a class="dif__call" href={site.phones.fixed.href} aria-label={`Ligar para ${site.phones.fixed.label}`}>
+        <span class="dif__paint" data-dif-paint><span class="stencil dif__ink dif__number">3295-6000</span></span>
+      </a>
+    </div>
 
-  <ul class="dif__list">
-    {items.map((it) => (
-      <li class="dif__item wrap">
-        <span class="dif__rib" aria-hidden="true"></span>
-        <div class="dif__row grid">
-          <h3 class="stencil dif__h" data-split="lines">{it.title}</h3>
-          <p class="dif__p lead" data-reveal="up">{it.text}</p>
-        </div>
-      </li>
-    ))}
-  </ul>
+    <ul class="dif__panels wrap" style={`--n:${items.length}`}>
+      {items.map((it, i) => (
+        <li class="dif__panel">
+          <span class="dif__top" aria-hidden="true">
+            <span class="dif__icon" set:html={icons[iconOf(it.title)]} />
+            <span class="plaqueta dif__n num">{String(i + 1).padStart(2, '0')}</span>
+          </span>
+          <h3 class="dif__h"><span class="dif__paint" data-dif-paint><span class="stencil dif__ink">{it.title}</span></span></h3>
+          <p class="dif__p" data-dif-text>{it.text}</p>
+          {iconOf(it.title) === 'online' && (
+            <a class="link dif__cta" href={site.whatsapp} target="_blank" rel="noopener" data-dif-text>Pedir pelo WhatsApp <span aria-hidden="true">→</span></a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>

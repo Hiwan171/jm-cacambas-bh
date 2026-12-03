@@ -8,6 +8,11 @@ import { startUi } from './ui';
 import { startRail } from './rail';
 import { startCarga } from './carga';
 import { startGallery } from './gallery';
+import { startHiper } from './hiper';
+import { startComunicado } from './comunicado';
+import { startDiferencial } from './diferencial';
+import { startCursor } from './cursor';
+import { startWater } from './water';
 
 export function setupMotion() {
   // loader: the caçamba fills, 0,0 → 5,0 m³
@@ -36,11 +41,16 @@ export function setupMotion() {
   });
 
   startIdle();
+  startCursor();
+  startWater();
   startHero();
+  startDiferencial();
   startUi();
   startRail();
   startCarga();
   startGallery();
+  startHiper();
+  startComunicado();
 
   // the fixed frame steps aside while scrolling down, returns on scroll up
   let last = 0;
