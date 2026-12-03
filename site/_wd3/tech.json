@@ -1,0 +1,52 @@
+{
+ "builders": [
+  "wordpress"
+ ],
+ "libraries": [
+  {
+   "name": "jquery",
+   "version": "3.7.1",
+   "sources": [
+    "página",
+    "https://jmcacambasbh.com.br/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"
+   ]
+  },
+  {
+   "name": "swiper",
+   "version": "8.4.5",
+   "sources": [
+    "embutido em https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5"
+   ]
+  }
+ ],
+ "runtime": {
+  "contexts": {},
+  "wasm": 0,
+  "workers": 0,
+  "webgpu": false,
+  "shadowRoots": 0,
+  "canvases": 0
+ },
+ "cssFeatures": [],
+ "fonts": {
+  "families": [
+   "eicons",
+   "Manrope",
+   "Roboto",
+   "Poppins",
+   "elementskit",
+   "Font Awesome 5 Brands",
+   "Font Awesome 5 Free"
+  ],
+  "sources": [
+   "self-hosted"
+  ]
+ },
+ "videos": [],
+ "files": {
+  "text": 44,
+  "application": 27,
+  "image": 17,
+  "font": 12
+ }
+}

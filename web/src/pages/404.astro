@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Vaga vazia" description="Esta página não existe. Volte para a página inicial da JM Caçambas BH ou peça sua caçamba pelo WhatsApp." cta={false}>
+  <section class="vaga wrap" data-tone="concreto">
+    <div class="vaga__spot" aria-hidden="true">
+      <svg viewBox="0 0 340 160" preserveAspectRatio="none"><path d="M4 4 H336 L300 156 H40 Z" /></svg>
+      <span class="stencil vaga__code">404</span>
+    </div>
+    <div class="vaga__text">
+      <h1 class="stencil vaga__title" data-split="chars" data-intro>Vaga vazia</h1>
+      <p class="lead">A caçamba que você procura não está aqui.</p>
+      <a class="btn btn--azul btn--lg" href="/"><span class="roll"><span>Voltar para a Home</span><span aria-hidden="true">Voltar para a Home</span></span></a>
+      <a class="link" href={site.whatsapp} target="_blank" rel="noopener">Pedir uma caçamba no WhatsApp</a>
+    </div>
+  </section>
+</Base>

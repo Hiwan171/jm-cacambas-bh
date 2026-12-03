@@ -1,0 +1,43 @@
+---
+// Accepted / forbidden materials. Static: photo cards + list. With WebGL and motion allowed
+// (motion/carga.ts sets [data-carga]) the section locks and the truck collects each material
+// in turn, the cards become the narration and the forbidden list closes the scene.
+import { Image } from 'astro:assets';
+import { materiais } from '../data/site';
+import { photos } from '../data/photos';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="mat" data-tone="concreto" aria-label="Materiais aceitos e proibidos" data-mat>
+  <div class="mat__stage">
+    <canvas class="mat__canvas gl-canvas" aria-hidden="true" data-mat-canvas></canvas>
+    <div class="mat__grid wrap grid">
+      <div class="mat__ok">
+        <h2 class="stencil mat__title" data-split="lines" data-mat-title>{materiais.aceitos.title}</h2>
+        <ul class="mat__photos">
+          {materiais.aceitos.items.map((m, i) => (
+            <li class="mat__card" style={`--i:${i}`} data-reveal="drop" data-delay={String(i * 0.08)} data-mat-step>
+              <figure>
+                <div class="mat__frame">
+                  <Image src={photos[m.photo]} alt={m.alt} widths={[300, 480, 640]} sizes="(max-width: 767px) 45vw, 22vw" loading="lazy" decoding="async" />
+                </div>
+                <figcaption class="mat__label"><span class="mat__n num" aria-hidden="true">{pad(i + 1)}</span>{m.label}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="mat__no" data-mat-no>
+        <h2 class="stencil mat__title mat__title--no" data-split="lines">{materiais.proibidos.title.split(' ')[0]} <em>{materiais.proibidos.title.split(' ').slice(1).join(' ')}</em></h2>
+        <ul class="mat__list">
+          {materiais.proibidos.items.map((m) => (
+            <li class="mat__item" data-mat-item><svg class="mat__x" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" /></svg>{m}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <p class="mat__meta plaqueta wrap" aria-hidden="true">
+      <span class="mat__meter"><i data-mat-meter></i></span>
+      <span data-mat-step-label>Carregando</span>
+    </p>
+  </div>
+</section>

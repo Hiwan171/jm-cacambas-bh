@@ -1,0 +1,50 @@
+---
+import { hero, site } from '../data/site';
+---
+<section class="hero" data-hero data-tone="concreto" aria-labelledby="hero-title">
+  <div class="hero__stage">
+    <div class="hero__type wrap" data-hero-type>
+      <p class="plaqueta hero__welcome" data-reveal="fade" data-intro>{hero.welcome}</p>
+      <h1 id="hero-title" class="hero__title stencil">
+        <span class="hero__l1" data-split="chars" data-intro>{hero.title[0]}</span>
+        <span class="hero__l2" data-split="chars" data-intro data-delay="0.08">{hero.title[1]}</span>
+        <span class="hero__l3" data-split="chars" data-intro data-delay="0.16">{hero.title[2]}</span>
+      </h1>
+    </div>
+
+    <div class="hero__poster" aria-hidden="true"></div>
+    <div class="hero__wait" aria-hidden="true"></div>
+    <canvas class="hero__canvas gl-canvas" aria-hidden="true" data-hero-canvas></canvas>
+
+    <div class="hero__ui wrap" data-hero-ui>
+      <div class="hero__phones" data-reveal="up" data-intro data-delay="0.5">
+        <a class="hero__phone num" href={site.phones.mobile.href}><span class="plaqueta">WhatsApp</span>{site.phones.mobile.label}</a>
+        <a class="hero__phone num" href={site.phones.fixed.href}><span class="plaqueta">Fixo</span>{site.phones.fixed.label}</a>
+      </div>
+      <a class="btn btn--azul btn--lg hero__cta" href={site.whatsapp} target="_blank" rel="noopener" data-reveal="up" data-intro data-delay="0.6">
+        <span class="roll"><span>{hero.chat}</span><span aria-hidden="true">{hero.chat}</span></span>
+        <svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </a>
+      <p class="hero__hint plaqueta" aria-hidden="true" data-hero-hint>
+        <span class="hero__hint-bar"><i data-hero-meter></i></span>
+        <span data-hero-step>Role para descarregar</span>
+      </p>
+    </div>
+
+    <!-- annotations: absolutely placed next to the landed caçamba when GL runs; a static strip otherwise -->
+    <div class="hero__facts" data-hero-facts>
+      <div class="hero__note" data-hero-note>
+        <p class="plaqueta hero__note-k">No ato da entrega</p>
+        <p class="hero__note-t">{hero.payment}</p>
+        <p class="hero__pix"><span class="plaqueta">CNPJ</span> <span class="num">{site.cnpj}</span></p>
+      </div>
+      <div class="hero__spec" data-hero-spec>
+        <svg class="hero__dims" data-hero-dims aria-hidden="true"><path data-dim d="" /></svg>
+        <p class="hero__m3 stencil" aria-hidden="true">5 m³</p>
+        <p class="hero__std">{hero.standard}</p>
+      </div>
+    </div>
+
+    <div class="hero__steel" data-hero-steel aria-hidden="true"></div>
+  </div>
+</section>

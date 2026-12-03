@@ -1,0 +1,50 @@
+---
+import { comunicado, site } from '../data/site';
+import { hero } from '../data/site';
+interface Props { h?: 'h1' | 'h2'; payment?: boolean }
+const { h = 'h2', payment = true } = Astro.props;
+const H = h;
+---
+<section class="com" data-tone="vermelho" aria-labelledby="com-title">
+  <div class="com__head wrap">
+    <p class="stencil com__alert" aria-hidden="true">{comunicado.alert}</p>
+    <H id="com-title" class="stencil com__title" data-split="chars"><span class="sr-only">{comunicado.alert} </span>{comunicado.title}</H>
+  </div>
+
+  <div class="com__body wrap grid">
+    <div class="com__left">
+      <p class="plaqueta com__sub">{comunicado.subtitle}</p>
+      <p class="lead com__intro">{comunicado.intro}</p>
+      <ul class="com__dont">
+        {comunicado.dont.map((d) => <li>{d}</li>)}
+      </ul>
+      <p class="com__confirm">{comunicado.confirm}</p>
+    </div>
+
+    <div class="com__card" data-reveal="drop">
+      <p class="plaqueta com__card-k">{comunicado.channelsTitle}</p>
+      <dl class="com__channels">
+        <div><dt class="plaqueta">WhatsApp / Celular:</dt><dd><a class="stencil num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a></dd></div>
+        <div><dt class="plaqueta">Telefone Fixo:</dt><dd><a class="stencil num" href={site.phones.fixed.href}>{site.phones.fixed.label}</a></dd></div>
+        <div><dt class="plaqueta">Site oficial:</dt><dd><a class="link" href="/">www.jmcacambasbh.com.br</a></dd></div>
+        <div><dt class="plaqueta">E-mail :</dt><dd>{site.emails.map((e, i) => <><a class="link" href={`mailto:${e}`}>{e}</a>{i === 0 ? ' | ' : ''}</>)}</dd></div>
+      </dl>
+      <div class="com__pix">
+        {payment && <p>{hero.payment}</p>}
+        <p class="com__pix-n"><span class="plaqueta">{payment ? 'CNPJ:' : 'Chave pix CNPJ:'}</span> <span class="stencil num">{site.cnpj}</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="com__foot wrap grid">
+    <p class="com__watch">{comunicado.watch}</p>
+    <div class="com__reinforce">
+      <p class="plaqueta">{comunicado.reinforce}</p>
+      <ul>{comunicado.reinforceItems.map((r) => <li>{r}</li>)}</ul>
+    </div>
+    <div class="com__close">
+      <p>{comunicado.thanks}</p>
+      <p>{comunicado.sorry}</p>
+    </div>
+  </div>
+</section>

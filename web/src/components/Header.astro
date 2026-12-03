@@ -1,0 +1,46 @@
+---
+import { nav, site, hero } from '../data/site';
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="site-header">
+  <a class="brand" href="/">
+    <img class="brand__logo" src="/img/logo-jm.svg" width="1360" height="968" alt="JM Caçambas BH" />
+  </a>
+  <nav class="nav" aria-label="Principal">
+    <ul class="nav__list">
+      {nav.filter((n) => n.href !== '/').map((n) => (
+        <li>
+          <a class="nav__link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>
+            <span class="roll"><span>{n.label}</span><span aria-hidden="true">{n.label}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="btn btn--azul" href={site.whatsapp} target="_blank" rel="noopener">
+      <span class="roll"><span>{hero.cta}</span><span aria-hidden="true">{hero.cta}</span></span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+      Menu
+      <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </nav>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" data-menu hidden>
+  <div class="menu__top">
+    <a class="brand" href="/">
+      <img class="brand__logo" src="/img/logo-jm.svg" width="1360" height="968" alt="JM Caçambas BH" />
+    </a>
+    <button class="menu__close" type="button" data-menu-close>Fechar</button>
+  </div>
+  <ul class="menu__list">
+    {nav.map((n) => (
+      <li><a class="menu__link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>
+    ))}
+  </ul>
+  <div class="menu__foot">
+    <a class="num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a>
+    <a class="btn btn--amarelo btn--lg" href={site.whatsapp} target="_blank" rel="noopener">{hero.cta}</a>
+  </div>
+</div>

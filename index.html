@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Website Downloader 3.0: este arquivo é o retrato estático do site (DOM renderizado). Aberto via servidor
+     local (serve.py, ver Como rodar.md), o bootstrap abaixo carrega o site vivo; via file://, mostra este retrato. -->
+<meta name="referrer" content="no-referrer">
+<script data-wd3>window.__WD3__ = {"entryUrl": "https://jmcacambasbh.com.br/", "replayHost": "jmcacambasbh.com.br.localhost", "entryPath": "/", "captureId": "jmcacambasbh.com.br-830c6bb3", "capturedAt": "2026-12-02T21:55:53+00:00", "snapshot": true, "fileFonts": "site/_runtime/file-fonts.css"};</script>
+<script data-wd3>/* Website Downloader 3.0 — bootstrap do index.html.
+ * file://  → fica no retrato estático (e carrega as fontes embutidas, que o Chrome bloqueia em file://).
+ * http(s)  → para de carregar o retrato, registra o Service Worker de replay e abre o site vivo.
+ */
+(function () {
+  var cfg = window.__WD3__ || {};
+  var root = document.documentElement;
+  if (location.protocol === 'file:') {
+    root.setAttribute('data-wd3', 'file');
+    if (cfg.fileFonts) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = cfg.fileFonts;
+      (document.head || root).appendChild(link);
+    }
+    return;
+  }
+  root.setAttribute('data-wd3', 'loading');
+  if (cfg.snapshot) {
+    try { window.stop(); } catch (e) { /* o retrato não precisa carregar: o site vivo vem do SW */ }
+  }
+
+  function fail(msg) {
+    root.setAttribute('data-wd3', 'error');
+    var el = document.getElementById('wd3-error');
+    if (!el) {
+      var body = document.body || root.appendChild(document.createElement('body'));
+      body.innerHTML = '<p style="font:15px system-ui,sans-serif;padding:24px;color:#e8e8e8;background:#050505;margin:0">' +
+        'Não foi possível iniciar o replay: <span id="wd3-error"></span></p>';
+      el = document.getElementById('wd3-error');
+    }
+    el.textContent = msg;
+  }
+  if (!('serviceWorker' in navigator)) return fail('este navegador não suporta Service Workers.');
+
+  function go() { location.replace(cfg.entryPath); }
+  function start() {
+    navigator.serviceWorker.register('/site/_wd3/sw.js', { scope: '/' })
+      .then(function () { return navigator.serviceWorker.ready; })
+      .then(function () {
+        if (navigator.serviceWorker.controller) return go();
+        navigator.serviceWorker.addEventListener('controllerchange', go);
+      })
+      .catch(function (err) { fail(String(err && err.message || err)); });
+  }
+  // Aberto em localhost puro: tenta <domínio>.localhost (mesmo servidor), para sites que checam location.hostname.
+  var plain = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!plain || !cfg.replayHost || cfg.replayHost === 'localhost') return start();
+  var target = location.protocol + '//' + cfg.replayHost + (location.port ? ':' + location.port : '');
+  var decided = false;
+  function decide(fn) { if (!decided) { decided = true; fn(); } }
+  setTimeout(function () { decide(start); }, 1500);
+  fetch(target + '/site/_wd3/site-index.json', { mode: 'no-cors', cache: 'no-store' })
+    .then(function () { decide(function () { location.replace(target + cfg.entryPath); }); })
+    .catch(function () { decide(start); });
+})();
+</script>
+<style data-wd3>
+  [data-wd3-banner] { display: none; }
+  html[data-wd3="file"] [data-wd3-banner] { display: flex; }
+  html[data-wd3-unlock], html[data-wd3-unlock] body { overflow-y: auto !important; }
+</style>
+
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="profile" href="https://gmpg.org/xfn/11">
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+	<!-- This site is optimized with the Yoast SEO Premium plugin v26.0 (Yoast SEO v26.0) - https://yoast.com/wordpress/plugins/seo/ -->
+	<title>JM Caçambas BH | Locação de Caçambas em Belo Horizonte MG - JM Caçambas BH</title>
+	<meta name="description" content="A JM Caçambas, também conhecida como antiga LÉO CAÇAMBAS. É uma empresa especializada em locação de caçambas estacionárias em Belo Horizonte .Com mais de 30 anos de experiência no mercado, oferecemos serviços de qualidade, segurança e agilidade para atender às necessidades de nossos clientes.">
+	<link rel="canonical" href="site/jmcacambasbh.com.br/index.html">
+	<meta property="og:locale" content="pt_BR">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="JM Caçambas BH | Locação de Caçambas em Belo Horizonte MG">
+	<meta property="og:description" content="A JM Caçambas, também conhecida como antiga LÉO CAÇAMBAS. É uma empresa especializada em locação de caçambas estacionárias em Belo Horizonte .Com mais de 30 anos de experiência no mercado, oferecemos serviços de qualidade, segurança e agilidade para atender às necessidades de nossos clientes.">
+	<meta property="og:url" content="https://jmcacambasbh.com.br/">
+	<meta property="og:site_name" content="JM Caçambas BH">
+	<meta property="article:modified_time" content="2025-08-11T21:16:00+00:00">
+	<meta property="og:image" content="https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2.jpg">
+	<meta property="og:image:width" content="500">
+	<meta property="og:image:height" content="500">
+	<meta property="og:image:type" content="image/jpeg">
+	<meta name="twitter:card" content="summary_large_image">
+	
+	<meta name="google-site-verification" content="cZW8kotaSYb5W375jRwtwbL5gHsPnYy1t-H0OFtThjk">
+	<!-- / Yoast SEO Premium plugin. -->
+
+
+
+<link rel="alternate" type="application/rss+xml" title="Feed para JM Caçambas BH »" href="https://jmcacambasbh.com.br/feed/">
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://jmcacambasbh.com.br/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fjmcacambasbh.com.br%2F">
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://jmcacambasbh.com.br/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fjmcacambasbh.com.br%2F&amp;format=xml">
+<link rel="stylesheet" href="site/_runtime/style-0.css" data-wd3-runtime-style="">
+<link rel="stylesheet" href="site/_runtime/style-1.css" data-wd3-runtime-style="">
+
+<link rel="stylesheet" href="site/_runtime/style-2.css" data-wd3-runtime-style="">
+
+<link rel="stylesheet" id="hello-elementor-css" href="site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/reset__qf2958dea.css" media="all">
+<link rel="stylesheet" id="hello-elementor-theme-style-css" href="site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/theme__qf2958dea.css" media="all">
+<link rel="stylesheet" id="hello-elementor-header-footer-css" href="site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/header-footer__qf2958dea.css" media="all">
+<link rel="stylesheet" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/dialog.min__qb77a6f2c.css"><link rel="stylesheet" id="elementor-frontend-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/frontend.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="elementor-post-13-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-13__q0dbaab56.css" media="all">
+<link rel="stylesheet" id="widget-icon-list-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-icon-list.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="widget-social-icons-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-social-icons.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="e-apple-webkit-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/apple-webkit.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="widget-image-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-image.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="widget-nav-menu-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-nav-menu.min__q5d508453.css" media="all">
+<link rel="stylesheet" id="e-animation-pulse-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/e-animation-pulse.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="elementor-icons-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min__qad6d7b8a.css" media="all">
+<link rel="stylesheet" id="e-animation-fadeInRight-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInRight.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="widget-heading-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-heading.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="e-animation-fadeInUp-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInUp.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="widget-animated-headline-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-animated-headline.min__q5d508453.css" media="all">
+<link rel="stylesheet" id="ekit-widget-common-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/common__qaaadaab1.css" media="all">
+<link rel="stylesheet" id="ekit-button-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/button__qaaadaab1.css" media="all">
+<link rel="stylesheet" id="ekit-icon-box-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/icon-box__qaaadaab1.css" media="all">
+<link rel="stylesheet" id="e-animation-float-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/e-animation-float.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="e-animation-fadeIn-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeIn.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="e-animation-slideInDown-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/slideInDown.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="e-animation-zoomIn-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/zoomIn.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="swiper-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min__qfd55fa22.css" media="all">
+<link rel="stylesheet" id="e-swiper-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/e-swiper.min__qb77a6f2c.css" media="all">
+<link rel="stylesheet" id="widget-gallery-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-gallery.min__q5d508453.css" media="all">
+<link rel="stylesheet" id="elementor-gallery-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/e-gallery/css/e-gallery.min__qd9f86ea3.css" media="all">
+<link rel="stylesheet" id="e-transitions-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/conditionals/transitions.min__q5d508453.css" media="all">
+<link rel="stylesheet" id="elementor-post-66-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-66__q0dbaab56.css" media="all">
+<link rel="stylesheet" id="elementor-post-68-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-68__q0dbaab56.css" media="all">
+<link rel="stylesheet" id="elementor-post-71-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-71__q0dbaab56.css" media="all">
+<link rel="stylesheet" id="elementor-gf-local-manrope-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/manrope__q493a1847.css" media="all">
+<link rel="stylesheet" id="elementor-gf-local-robotoslab-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/robotoslab__qfa0592ef.css" media="all">
+<link rel="stylesheet" id="elementor-gf-local-roboto-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/roboto__qf0b6eab2.css" media="all">
+<link rel="stylesheet" id="elementor-gf-local-poppins-css" href="site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/poppins__qb528f32c.css" media="all">
+<link rel="stylesheet" id="elementor-icons-shared-0-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min__q8dca8df8.css" media="all">
+<link rel="stylesheet" id="elementor-icons-fa-brands-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min__q8dca8df8.css" media="all">
+<link rel="stylesheet" id="elementor-icons-fa-solid-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min__q8dca8df8.css" media="all">
+<link rel="stylesheet" id="elementor-icons-ekiticons-css" href="site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/modules/elementskit-icon-pack/assets/css/ekiticons__qaaadaab1.css" media="all">
+
+
+
+<!-- Snippet da tag do Google (gtag.js) adicionado pelo Site Kit -->
+<!-- Snippet do Google Analytics adicionado pelo Site Kit -->
+<!-- Snippet do Google Anúncios adicionado pelo Site Kit -->
+
+
+<link rel="https://api.w.org/" href="https://jmcacambasbh.com.br/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://jmcacambasbh.com.br/wp-json/wp/v2/pages/66"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://jmcacambasbh.com.br/xmlrpc.php?rsd">
+<meta name="generator" content="WordPress 7.1.5">
+<link rel="shortlink" href="site/jmcacambasbh.com.br/index.html">
+<!-- start Simple Custom CSS and JS -->
+<!-- Google tag (gtag.js) -->
+
+<!-- end Simple Custom CSS and JS -->
+<meta name="generator" content="Site Kit by Google 1.193.0"><meta name="generator" content="Elementor 3.32.4; features: additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-swap">
+			<link rel="stylesheet" href="site/_runtime/style-3.css" data-wd3-runtime-style="">
+			</head>
+<body class="home wp-singular page-template page-template-elementor_theme page page-id-66 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-kit-13 elementor-page elementor-page-66 e--ua-blink e--ua-chrome e--ua-mac e--ua-webkit" data-elementor-device-mode="desktop">
+
+
+<a class="skip-link screen-reader-text" href="#content">Ir para o conteúdo</a>
+
+		<header data-elementor-type="header" data-elementor-id="68" class="elementor elementor-68 elementor-location-header" data-elementor-post-type="elementor_library">
+					<section class="elementor-section elementor-top-section elementor-element elementor-element-2e56d2a6 elementor-section-content-middle elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="2e56d2a6" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-772a8d15" data-id="772a8d15" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-4c36341f elementor-icon-list--layout-inline elementor-hidden-mobile elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="4c36341f" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items elementor-inline-items">
+							<li class="elementor-icon-list-item elementor-inline-item">
+											<a href="tel:313295-6000" target="_blank">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-phone-call1"></i>						</span>
+										<span class="elementor-icon-list-text">(31) 3295-6000</span>
+											</a>
+									</li>
+								<li class="elementor-icon-list-item elementor-inline-item">
+											<a href="https://api.whatsapp.com/send/?phone=5531996838836&amp;text=Ol%C3%A1%2C+estou+entrando+em+contato+atrav%C3%A9s+do+site+JM+Ca%C3%A7ambas+BH&amp;type=phone_number&amp;app_absent=0" target="_blank">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="fab fa-whatsapp"></i>						</span>
+										<span class="elementor-icon-list-text">(31) 99683-8836</span>
+											</a>
+									</li>
+						</ul>
+						</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-51b42dc4 elementor-hidden-tablet elementor-hidden-mobile" data-id="51b42dc4" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-6f8a0f1e elementor-shape-circle e-grid-align-right e-grid-align-mobile-center elementor-grid-0 elementor-widget elementor-widget-social-icons" data-id="6f8a0f1e" data-element_type="widget" data-widget_type="social-icons.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-social-icons-wrapper elementor-grid" role="list">
+							<span class="elementor-grid-item" role="listitem">
+					<a class="elementor-icon elementor-social-icon elementor-social-icon-instagram elementor-repeater-item-683b7cb" target="_blank">
+						<span class="elementor-screen-only">Instagram</span>
+						<i aria-hidden="true" class="fab fa-instagram"></i>					</a>
+				</span>
+							<span class="elementor-grid-item" role="listitem">
+					<a class="elementor-icon elementor-social-icon elementor-social-icon-facebook-f elementor-repeater-item-cd263cc" target="_blank">
+						<span class="elementor-screen-only">Facebook-f</span>
+						<i aria-hidden="true" class="fab fa-facebook-f"></i>					</a>
+				</span>
+							<span class="elementor-grid-item" role="listitem">
+					<a class="elementor-icon elementor-social-icon elementor-social-icon-youtube elementor-repeater-item-26bb01f" target="_blank">
+						<span class="elementor-screen-only">Youtube</span>
+						<i aria-hidden="true" class="fab fa-youtube"></i>					</a>
+				</span>
+					</div>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-1af7496f elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="1af7496f" data-element_type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-60825929" data-id="60825929" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<section class="elementor-section elementor-inner-section elementor-element elementor-element-4436bb55 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="4436bb55" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-wider">
+					<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-43431596" data-id="43431596" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-7c733abb elementor-widget__width-initial elementor-widget elementor-widget-image" data-id="7c733abb" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+																<a href="https://jmcacambasbh.com.br/">
+							<img fetchpriority="high" width="1088" height="782" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco.png" class="attachment-full size-full wp-image-268" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco.png 1088w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco-300x216.png 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco-1024x736.png 1024w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco-768x552.png 768w" sizes="(max-width: 1088px) 100vw, 1088px">								</a>
+															</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-2a3abf39" data-id="2a3abf39" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-40c14c5e elementor-nav-menu__align-center elementor-nav-menu--stretch elementor-nav-menu--dropdown-tablet elementor-nav-menu__text-align-aside elementor-nav-menu--toggle elementor-nav-menu--burger elementor-widget elementor-widget-nav-menu" data-id="40c14c5e" data-element_type="widget" data-settings="{&quot;full_width&quot;:&quot;stretch&quot;,&quot;layout&quot;:&quot;horizontal&quot;,&quot;submenu_icon&quot;:{&quot;value&quot;:&quot;&lt;i class=\&quot;fas fa-caret-down\&quot; aria-hidden=\&quot;true\&quot;&gt;&lt;\/i&gt;&quot;,&quot;library&quot;:&quot;fa-solid&quot;},&quot;toggle&quot;:&quot;burger&quot;}" data-widget_type="nav-menu.default">
+				<div class="elementor-widget-container">
+								<nav aria-label="Menu" class="elementor-nav-menu--main elementor-nav-menu__container elementor-nav-menu--layout-horizontal e--pointer-background e--animation-fade">
+				<ul id="menu-1-40c14c5e" class="elementor-nav-menu" data-smartmenus-id="17962485555828389"><li class="menu-item menu-item-type-custom menu-item-object-custom current-menu-item current_page_item menu-item-home menu-item-126"><a href="https://jmcacambasbh.com.br/" aria-current="page" class="elementor-item elementor-item-active">Home</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-218"><a href="https://jmcacambasbh.com.br/a-empresa/" class="elementor-item">A Empresa</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-128"><a href="#servicos" class="elementor-item elementor-item-anchor" aria-current="">Serviços</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-130"><a href="#faleconosco" class="elementor-item elementor-item-anchor" aria-current="">Contato</a></li>
+</ul>			</nav>
+					<div class="elementor-menu-toggle" role="button" tabindex="0" aria-label="Alternar menu" aria-expanded="false" style="">
+			<i aria-hidden="true" role="presentation" class="elementor-menu-toggle__icon--open eicon-menu-bar"></i><i aria-hidden="true" role="presentation" class="elementor-menu-toggle__icon--close eicon-close"></i>		</div>
+					<nav class="elementor-nav-menu--dropdown elementor-nav-menu__container" aria-hidden="true" style="width: 1440px; left: 0px; top: 44px;">
+				<ul id="menu-2-40c14c5e" class="elementor-nav-menu" data-smartmenus-id="17962485555845256"><li class="menu-item menu-item-type-custom menu-item-object-custom current-menu-item current_page_item menu-item-home menu-item-126"><a href="https://jmcacambasbh.com.br/" aria-current="page" class="elementor-item elementor-item-active" tabindex="-1">Home</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-218"><a href="https://jmcacambasbh.com.br/a-empresa/" class="elementor-item" tabindex="-1">A Empresa</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-128"><a href="#servicos" class="elementor-item elementor-item-anchor" tabindex="-1">Serviços</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-130"><a href="#faleconosco" class="elementor-item elementor-item-anchor" tabindex="-1">Contato</a></li>
+</ul>			</nav>
+						</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-bb9874d elementor-hidden-tablet elementor-hidden-mobile" data-id="bb9874d" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-0c50492 elementor-align-center elementor-mobile-align-justify elementor-widget elementor-widget-button" data-id="0c50492" data-element_type="widget" data-widget_type="button.default">
+				<div class="elementor-widget-container">
+									<div class="elementor-button-wrapper">
+					<a class="elementor-button elementor-button-link elementor-size-sm elementor-animation-pulse" href="https://api.whatsapp.com/send/?phone=5531996838836&amp;text=Ol%C3%A1%2C+estou+entrando+em+contato+atrav%C3%A9s+do+site+JM+Ca%C3%A7ambas+BH&amp;type=phone_number&amp;app_absent=0" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<i aria-hidden="true" class="fab fa-whatsapp"></i>			</span>
+									<span class="elementor-button-text">Orçamento Online </span>
+					</span>
+					</a>
+				</div>
+								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+					</div>
+		</div>
+					</div>
+		</section>
+				</header>
+		
+<main id="content" class="site-main post-66 page type-page status-publish has-post-thumbnail hentry">
+
+	
+	<div class="page-content">
+				<div data-elementor-type="wp-page" data-elementor-id="66" class="elementor elementor-66" data-elementor-post-type="page">
+						<section class="elementor-section elementor-top-section elementor-element elementor-element-92b7df1 elementor-section-full_width elementor-section-height-default elementor-section-height-default" data-id="92b7df1" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+							<div class="elementor-background-overlay"></div>
+							<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-201ad74f" data-id="201ad74f" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-371d77ca elementor-widget elementor-widget-heading animated fadeInRight" data-id="371d77ca" data-element_type="widget" data-settings="{&quot;_animation&quot;:&quot;fadeInRight&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h3 class="elementor-heading-title elementor-size-default">Bem vindo</h3>				</div>
+				</div>
+				<div class="elementor-element elementor-element-18e725fb elementor-widget elementor-widget-heading animated fadeInUp" data-id="18e725fb" data-element_type="widget" data-settings="{&quot;_animation&quot;:&quot;fadeInUp&quot;}" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h1 class="elementor-heading-title elementor-size-default">Locação de Caçambas em BH</h1>				</div>
+				</div>
+				<div class="elementor-element elementor-element-af893d6 elementor-align-center elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="af893d6" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+											<a href="https://api.whatsapp.com/send/?phone=5531996838836&amp;text=Ol%C3%A1%2C+estou+entrando+em+contato+atrav%C3%A9s+do+site+JM+Ca%C3%A7ambas+BH&amp;type=phone_number&amp;app_absent=0" target="_blank">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="fab fa-whatsapp"></i>						</span>
+										<span class="elementor-icon-list-text">(31) 9 9683-8836</span>
+											</a>
+									</li>
+						</ul>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-db85043 elementor-align-center elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="db85043" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+											<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="fas fa-phone-alt"></i>						</span>
+										<span class="elementor-icon-list-text">(31) 3295-6000</span>
+									</li>
+						</ul>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-2cfc2bb elementor-align-center elementor-widget elementor-widget-button" data-id="2cfc2bb" data-element_type="widget" data-widget_type="button.default">
+				<div class="elementor-widget-container">
+									<div class="elementor-button-wrapper">
+					<a class="elementor-button elementor-button-link elementor-size-sm elementor-animation-pulse" href="https://api.whatsapp.com/send/?phone=5531996838836&amp;text=Ol%C3%A1%2C+estou+entrando+em+contato+atrav%C3%A9s+do+site+JM+Ca%C3%A7ambas+BH&amp;type=phone_number&amp;app_absent=0" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<i aria-hidden="true" class="fab fa-whatsapp"></i>			</span>
+									<span class="elementor-button-text">Atendimento Online</span>
+					</span>
+					</a>
+				</div>
+								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-b49bab1 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="b49bab1" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-cc8caa3" data-id="cc8caa3" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-3ec7137 elementor-headline--style-highlight elementor-widget elementor-widget-animated-headline" data-id="3ec7137" data-element_type="widget" data-settings="{&quot;highlighted_text&quot;:&quot;   CUIDADO COM GOLPES&quot;,&quot;headline_style&quot;:&quot;highlight&quot;,&quot;marker&quot;:&quot;circle&quot;,&quot;loop&quot;:&quot;yes&quot;,&quot;highlight_animation_duration&quot;:1200,&quot;highlight_iteration_delay&quot;:8000}" data-widget_type="animated-headline.default">
+				<div class="elementor-widget-container">
+							<h3 class="elementor-headline e-animated">
+					<span class="elementor-headline-plain-text elementor-headline-text-wrapper">ATENÇÃO !!!!      </span>
+				<span class="elementor-headline-dynamic-wrapper elementor-headline-text-wrapper">
+					<span class="elementor-headline-dynamic-text elementor-headline-text-active">   CUIDADO COM GOLPES</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true"><path d="M325,18C228.7-8.3,118.5,8.3,78,21C22.4,38.4,4.6,54.6,5.6,77.6c1.4,32.4,52.2,54,142.6,63.7 c66.2,7.1,212.2,7.5,273.5-8.3c64.4-16.6,104.3-57.6,33.8-98.2C386.7-4.9,179.4-1.4,126.3,20.7" style="opacity: 1; stroke-dasharray: 1500px, 1500px;"></path></svg></span>
+				</h3>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-919850d elementor-widget elementor-widget-text-editor" data-id="919850d" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>COMUNICADO IMPORTANTE – FIQUE ATENTO!&nbsp;</p>
+<p>A JM Caçambas informa a todos os clientes e parceiros que estamos passando por um período com alto índice de golpes e tentativas de fraude.&nbsp;</p>
+<p>ATENÇÃO: Nossos únicos canais de atendimento oficiais são:</p>
+<p>&nbsp;WhatsApp / Celular:&nbsp;</p><p>(31) 9 9683-8836&nbsp;</p><p>Telefone Fixo: (31) 3295-6000</p>
+<p>Site oficial: www.jmcacambasbh.com.br</p>
+<p>E-mail : jmcacambasltda@gmail.com | contabil@jmcacambasbh.com.br</p>
+<p>Não entre em contato com nenhum outro número!<br>Não faça pagamentos, nem repasse informações caso receba mensagens suspeitas!<br>Em caso de dúvidas, LIGUE SEMPRE PARA NOSSO FIXO para confirmar qualquer informação.</p>
+<p>FIQUE ATENTO! Golpistas estão agindo com perfis falsos, se passando por empresas sérias. Proteja-se!</p>
+<p>Contamos com a sua atenção e colaboração para mantermos uma comunicação segura.&nbsp;</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-f25ce00 elementor-widget elementor-widget-text-editor" data-id="f25ce00" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>REFORÇAMOS:</p><p>A JM Caçambas só trabalha com pagamentos por canais oficiais e nunca envia links de terceiros.<br>Sempre confirme os dados antes de efetuar qualquer pagamento.</p><p>Lamentamos profundamente pelos transtornos causados por terceiros e estamos à disposição para ajudar.</p><p><span style="color: #f7f731;"><strong>ATENÇÃO: O pagamento deve ser realizado no ato da entrega, assim que a caçamba estiver posicionada no local. Pagamentos somente via chave pix:</strong></span></p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-2b0fb71 elementor-widget elementor-widget-text-editor" data-id="2b0fb71" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p><strong style="color: #f7f731;">CNPJ: 47.667.567/0001-80</strong></p><p><span style="color: #f7f731;"><strong>Trabalhamos exclusivamente com caçambas padrão de 5 m³.</strong></span></p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-353bfaaa elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="353bfaaa" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+							<div class="elementor-background-overlay"></div>
+							<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-479b1b90" data-id="479b1b90" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-78470e2b elementor-widget elementor-widget-heading" data-id="78470e2b" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h3 class="elementor-heading-title elementor-size-default">Locação de Caçambas BH</h3>				</div>
+				</div>
+				<div class="elementor-element elementor-element-30540592 elementor-widget elementor-widget-heading" data-id="30540592" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Diferencial
+</h2>				</div>
+				</div>
+				<section class="elementor-section elementor-inner-section elementor-element elementor-element-6601ae57 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="6601ae57" data-element_type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-34b4f98f" data-id="34b4f98f" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-223430d8 ekit-equal-height-enable elementor-widget elementor-widget-elementskit-icon-box" data-id="223430d8" data-element_type="widget" data-widget_type="elementskit-icon-box.default">
+				<div class="elementor-widget-container">
+					<div class="ekit-wid-con">        <!-- link opening -->
+                <!-- end link opening -->
+
+        <div class="elementskit-infobox text-center text- icon-top-align elementor-animation-   ">
+                    <div class="elementskit-box-header elementor-animation-">
+                <div class="elementskit-info-box-icon  ">
+                    <i aria-hidden="true" class="elementkit-infobox-icon fab fa-whatsapp"></i>
+                </div>
+          </div>
+                        <div class="box-body">
+                            <h3 class="elementskit-info-box-title">
+                    Solicite Online                </h3>
+                        		  	<p>Solicite sua Caçamba online em nosso Whatsapp.</p>
+                                </div>
+        
+        
+                </div>
+        </div>				</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-36adb91a" data-id="36adb91a" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-a8a4015 ekit-equal-height-enable elementor-widget elementor-widget-elementskit-icon-box" data-id="a8a4015" data-element_type="widget" data-widget_type="elementskit-icon-box.default">
+				<div class="elementor-widget-container">
+					<div class="ekit-wid-con">        <!-- link opening -->
+                <!-- end link opening -->
+
+        <div class="elementskit-infobox text-center text- icon-top-align elementor-animation-   ">
+                    <div class="elementskit-box-header elementor-animation-">
+                <div class="elementskit-info-box-icon  ">
+                    <i aria-hidden="true" class="elementkit-infobox-icon icon icon-construction"></i>
+                </div>
+          </div>
+                        <div class="box-body">
+                            <h3 class="elementskit-info-box-title">
+                    Segurança                </h3>
+                        		  	<p>Toda equipe é qualificada para executar nossos serviços com total segurança.</p>
+                                </div>
+        
+        
+                </div>
+        </div>				</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-4a2ac889" data-id="4a2ac889" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-495a8927 ekit-equal-height-enable elementor-widget elementor-widget-elementskit-icon-box" data-id="495a8927" data-element_type="widget" data-widget_type="elementskit-icon-box.default">
+				<div class="elementor-widget-container">
+					<div class="ekit-wid-con">        <!-- link opening -->
+                <!-- end link opening -->
+
+        <div class="elementskit-infobox text-center text- icon-top-align elementor-animation-   ">
+                    <div class="elementskit-box-header elementor-animation-">
+                <div class="elementskit-info-box-icon  ">
+                    <i aria-hidden="true" class="elementkit-infobox-icon icon icon-star"></i>
+                </div>
+          </div>
+                        <div class="box-body">
+                            <h3 class="elementskit-info-box-title">
+                    Experiência                </h3>
+                        		  	<p> JM Caçambas atua há anos no mercado, oferecendo soluções rápidas, seguras e com total compromisso com a qualidade no transporte&nbsp;de&nbsp;resíduos.</p>
+                                </div>
+        
+        
+                </div>
+        </div>				</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-425f91e8 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="425f91e8" data-element_type="section" id="servicos" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+							<div class="elementor-background-overlay"></div>
+							<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-64121248" data-id="64121248" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-64425f0f elementor-widget elementor-widget-heading" data-id="64425f0f" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h3 class="elementor-heading-title elementor-size-default">Nossas soluções</h3>				</div>
+				</div>
+				<div class="elementor-element elementor-element-694eb1f4 elementor-widget elementor-widget-heading" data-id="694eb1f4" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Serviços</h2>				</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-57d46dc8 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="57d46dc8" data-element_type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-5e96d065" data-id="5e96d065" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<section class="elementor-section elementor-inner-section elementor-element elementor-element-7868833e elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="7868833e" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-4a829190" data-id="4a829190" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-ebeec22 elementor-widget elementor-widget-image" data-id="ebeec22" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img decoding="async" width="500" height="500" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/05/000.png" class="elementor-animation-float attachment-large size-large wp-image-252" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/05/000.png 500w, https://jmcacambasbh.com.br/wp-content/uploads/2023/05/000-300x300.png 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/05/000-150x150.png 150w" sizes="(max-width: 500px) 100vw, 500px">															</div>
+				</div>
+				<div class="elementor-element elementor-element-31d8d1a1 elementor-view-stacked elementor-shape-circle elementor-widget elementor-widget-icon" data-id="31d8d1a1" data-element_type="widget" data-widget_type="icon.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<i aria-hidden="true" class="icon icon-checked"></i>			</div>
+		</div>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-6de9e230 elementor-widget elementor-widget-heading" data-id="6de9e230" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h4 class="elementor-heading-title elementor-size-default">Aluguel de Caçmbas</h4>				</div>
+				</div>
+				<div class="elementor-element elementor-element-58b13ba elementor-widget elementor-widget-text-editor" data-id="58b13ba" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									Está procurando uma empresa de locação de caçamba que seja barata e confiável? Na JM Caçambas em BH locar uma caçamba é um processo simples, conveniente e de baixo custo.								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-434c053a" data-id="434c053a" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<section class="elementor-section elementor-inner-section elementor-element elementor-element-5c73a8ab elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="5c73a8ab" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-2116c9b2" data-id="2116c9b2" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-9c6420a elementor-widget elementor-widget-image" data-id="9c6420a" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img decoding="async" width="500" height="500" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2.jpg" class="elementor-animation-float attachment-large size-large wp-image-98" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2.jpg 500w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2-300x300.jpg 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2-150x150.jpg 150w" sizes="(max-width: 500px) 100vw, 500px">															</div>
+				</div>
+				<div class="elementor-element elementor-element-90c1ec5 elementor-view-stacked elementor-shape-circle elementor-widget elementor-widget-icon" data-id="90c1ec5" data-element_type="widget" data-widget_type="icon.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<i aria-hidden="true" class="icon icon-checked"></i>			</div>
+		</div>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-336f2dab elementor-widget elementor-widget-heading" data-id="336f2dab" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h4 class="elementor-heading-title elementor-size-default">Cacambas Estacionárias</h4>				</div>
+				</div>
+				<div class="elementor-element elementor-element-b40cea9 elementor-widget elementor-widget-text-editor" data-id="b40cea9" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									Prestamos serviços de locação de caçambas estacionárias para Resíduos de Construção Civil, podendo assim acondiciona-los em sua obra de forma adequada								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-1eb3819e" data-id="1eb3819e" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<section class="elementor-section elementor-inner-section elementor-element elementor-element-27c476ff elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="27c476ff" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-8b5099a" data-id="8b5099a" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-61c141e5 elementor-widget elementor-widget-image" data-id="61c141e5" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="500" height="500" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1.jpg" class="elementor-animation-float attachment-large size-large wp-image-97" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1.jpg 500w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1-300x300.jpg 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1-150x150.jpg 150w" sizes="(max-width: 500px) 100vw, 500px">															</div>
+				</div>
+				<div class="elementor-element elementor-element-09ec66d elementor-view-stacked elementor-shape-circle elementor-widget elementor-widget-icon" data-id="09ec66d" data-element_type="widget" data-widget_type="icon.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<i aria-hidden="true" class="icon icon-checked"></i>			</div>
+		</div>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-11f1a75e elementor-widget elementor-widget-heading" data-id="11f1a75e" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h4 class="elementor-heading-title elementor-size-default">Descarte Responsável</h4>				</div>
+				</div>
+				<div class="elementor-element elementor-element-3c8f431 elementor-widget elementor-widget-text-editor" data-id="3c8f431" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>Nosso atendimento é prestado para, Residências, Comércios, Construtoras e outros segmentos que necessitam da locação de caçambas para remoção de entulhos.<br>Depositamos seu entulho em local legalizado!</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-5558de6 elementor-section-full_width animated-slow elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="5558de6" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;animation&quot;:&quot;fadeIn&quot;}">
+							<div class="elementor-background-overlay"></div>
+							<div class="elementor-container elementor-column-gap-no">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-cdc10f7" data-id="cdc10f7" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-8bc36c2 elementor-widget elementor-widget-heading" data-id="8bc36c2" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Materiais Aceitos</h2>				</div>
+				</div>
+				<section class="elementor-section elementor-inner-section elementor-element elementor-element-3582161 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="3582161" data-element_type="section">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-0eea0f1" data-id="0eea0f1" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-f8869b0 elementor-widget elementor-widget-image" data-id="f8869b0" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="600" height="600" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/04/Capina.jpg" class="attachment-large size-large wp-image-147" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/04/Capina.jpg 600w, https://jmcacambasbh.com.br/wp-content/uploads/2023/04/Capina-300x300.jpg 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/04/Capina-150x150.jpg 150w" sizes="(max-width: 600px) 100vw, 600px">															</div>
+				</div>
+				<div class="elementor-element elementor-element-c1685eb elementor-widget elementor-widget-text-editor" data-id="c1685eb" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>Poda e Capina</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-fea8388" data-id="fea8388" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-e49c5cc elementor-widget elementor-widget-image" data-id="e49c5cc" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="600" height="600" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/04/madeira-entulho.jpg" class="attachment-large size-large wp-image-148" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/04/madeira-entulho.jpg 600w, https://jmcacambasbh.com.br/wp-content/uploads/2023/04/madeira-entulho-300x300.jpg 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/04/madeira-entulho-150x150.jpg 150w" sizes="(max-width: 600px) 100vw, 600px">															</div>
+				</div>
+				<div class="elementor-element elementor-element-a295657 elementor-widget elementor-widget-text-editor" data-id="a295657" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>Madeira</p>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-inner-column elementor-element elementor-element-d915e88" data-id="d915e88" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-b73286a elementor-widget elementor-widget-image" data-id="b73286a" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="600" height="600" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/04/entulho-em-belo-horizonte.jpg" class="attachment-large size-large wp-image-152" alt="" srcset="site/jmcacambasbh.com.br/wp-content/uploads/2023/04/entulho-em-belo-horizonte.jpg 600w, https://jmcacambasbh.com.br/wp-content/uploads/2023/04/entulho-em-belo-horizonte-300x300.jpg 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/04/entulho-em-belo-horizonte-150x150.jpg 150w" sizes="(max-width: 600px) 100vw, 600px">															</div>
+				</div>
+				<div class="elementor-element elementor-element-3bfbd2a elementor-widget elementor-widget-text-editor" data-id="3bfbd2a" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>Entulho</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-3c12b27 elementor-section-boxed elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="3c12b27" data-element_type="section" data-settings="{&quot;animation&quot;:&quot;slideInDown&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-b0962cd" data-id="b0962cd" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-73b4532 elementor-widget elementor-widget-heading" data-id="73b4532" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Materiais Proibidos</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-001d8c4 elementor-widget elementor-widget-text-editor" data-id="001d8c4" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<ul><li>Lixos domiciliar</li><li>Lixos orgânicos</li><li>Lixos de Refeitório e Banheiro</li><li>Sacos de Lixo</li><li>Sacolas plásticas</li><li>Restos de comida</li><li>Materiais contaminados</li><li>Colchões</li><li>Panos</li><li>Estofados</li></ul>								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-4057c74" data-id="4057c74" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-f8294f5 elementor-widget elementor-widget-heading" data-id="f8294f5" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Zona Hipercentral</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-c56f0e0 elementor-widget elementor-widget-text-editor" data-id="c56f0e0" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>Horário de colocação, permanência e retiradas de caçambas é:</p><ul><li>Das 20 hr às 7hr (dias úteis)</li><li>Das 14 hr de sábado às 7 hr de Segunda-feira</li><li>Livre nos feriados</li></ul>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-1524222e elementor-section-content-middle elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="1524222e" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+							<div class="elementor-background-overlay"></div>
+							<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-66 elementor-top-column elementor-element elementor-element-7f62662a" data-id="7f62662a" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-16aabe94 elementor-widget elementor-widget-heading" data-id="16aabe94" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h3 class="elementor-heading-title elementor-size-default">orçamento online</h3>				</div>
+				</div>
+				<div class="elementor-element elementor-element-21e5c55e elementor-widget elementor-widget-heading" data-id="21e5c55e" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Fale com a gente</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-5440481 elementor-widget elementor-widget-text-editor" data-id="5440481" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>Fale agora com um de nossos consultores.</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-2daee54a elementor-align-center elementor-invisible elementor-widget elementor-widget-button" data-id="2daee54a" data-element_type="widget" data-settings="{&quot;_animation&quot;:&quot;fadeInUp&quot;}" data-widget_type="button.default">
+				<div class="elementor-widget-container">
+									<div class="elementor-button-wrapper">
+					<a class="elementor-button elementor-button-link elementor-size-md" href="https://api.whatsapp.com/send/?phone=5531996838836&amp;text=Ol%C3%A1%2C+estou+entrando+em+contato+atrav%C3%A9s+do+site+JM+Ca%C3%A7ambas+BH&amp;type=phone_number&amp;app_absent=0" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<i aria-hidden="true" class="fab fa-whatsapp"></i>			</span>
+									<span class="elementor-button-text">Atendimento Online</span>
+					</span>
+					</a>
+				</div>
+								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-4c355cee" data-id="4c355cee" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-c5b58a1 elementor-invisible elementor-widget elementor-widget-image" data-id="c5b58a1" data-element_type="widget" data-settings="{&quot;_animation&quot;:&quot;zoomIn&quot;}" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+															<img loading="lazy" decoding="async" width="800" height="408" src="https://jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47-1024x522.jpg" class="attachment-large size-large wp-image-247" alt="" srcset="https://jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47-1024x522.jpg 1024w, https://jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47-300x153.jpg 300w, https://jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47-768x391.jpg 768w, site/jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47.jpg 1280w" sizes="(max-width: 800px) 100vw, 800px">															</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-218892e2 elementor-section-full_width elementor-section-height-default elementor-section-height-default elementor-invisible" data-id="218892e2" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;,&quot;animation&quot;:&quot;fadeIn&quot;}">
+							<div class="elementor-background-overlay"></div>
+							<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-34d6120c" data-id="34d6120c" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-7eef5a57 elementor-widget elementor-widget-heading" data-id="7eef5a57" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h3 class="elementor-heading-title elementor-size-default">um pouco mais sobre a jm caçambas bh
+</h3>				</div>
+				</div>
+				<div class="elementor-element elementor-element-598f5f77 elementor-widget__width-initial elementor-widget elementor-widget-heading" data-id="598f5f77" data-element_type="widget" data-widget_type="heading.default">
+				<div class="elementor-widget-container">
+					<h2 class="elementor-heading-title elementor-size-default">Galeria de Fotos
+</h2>				</div>
+				</div>
+				<div class="elementor-element elementor-element-f49472e elementor-widget elementor-widget-gallery" data-id="f49472e" data-element_type="widget" data-settings="{&quot;columns&quot;:5,&quot;gap&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:15,&quot;sizes&quot;:[]},&quot;aspect_ratio&quot;:&quot;1:1&quot;,&quot;lazyload&quot;:&quot;yes&quot;,&quot;gallery_layout&quot;:&quot;grid&quot;,&quot;columns_tablet&quot;:2,&quot;columns_mobile&quot;:1,&quot;gap_tablet&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;gap_mobile&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;link_to&quot;:&quot;file&quot;,&quot;overlay_background&quot;:&quot;yes&quot;,&quot;content_hover_animation&quot;:&quot;fade-in&quot;}" data-widget_type="gallery.default">
+				<div class="elementor-widget-container">
+							<div class="elementor-gallery__container e-gallery-container e-gallery-grid e-gallery--ltr e-gallery--lazyload" style="--hgap: 15px; --vgap: 15px; --animation-duration: 350ms; --columns: 5; --rows: 1; --aspect-ratio: 100%; --container-aspect-ratio: 19.154929577464788%;">
+							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="https://jmcacambasbh.com.br/wp-content/uploads/2023/03/Cacambas-em-BH.jpg" data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="f49472e" data-elementor-lightbox-title="Cacambas-em-BH" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6MTA0LCJ1cmwiOiJodHRwczpcL1wvam1jYWNhbWJhc2JoLmNvbS5iclwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyM1wvMDNcL0NhY2FtYmFzLWVtLUJILmpwZyIsInNsaWRlc2hvdyI6ImY0OTQ3MmUifQ%3D%3D" style="--column: 0; --row: 0;">
+					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/Cacambas-em-BH-rd789bsh1nxs8rokaek4p8nrt3wtyu299hwzn2tly0.jpg" data-width="700" data-height="700" aria-label="" role="img"></div>
+											<div class="elementor-gallery-item__overlay"></div>
+														</a>
+							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH0.jpg" data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="f49472e" data-elementor-lightbox-title="JM-Caçambas-BH0" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6OTksInVybCI6Imh0dHBzOlwvXC9qbWNhY2FtYmFzYmguY29tLmJyXC93cC1jb250ZW50XC91cGxvYWRzXC8yMDIzXC8wM1wvSk0tQ2FjYW1iYXMtQkgwLmpwZyIsInNsaWRlc2hvdyI6ImY0OTQ3MmUifQ%3D%3D" style="--column: 1; --row: 0;">
+					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH0-rd789bsh1nxs8rokaek4p8nrt3wtyu299hwzn2tly0.jpg" data-width="700" data-height="700" aria-label="" role="img"></div>
+											<div class="elementor-gallery-item__overlay"></div>
+														</a>
+							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2.jpg" data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="f49472e" data-elementor-lightbox-title="JM-Caçambas-BH---" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6OTgsInVybCI6Imh0dHBzOlwvXC9qbWNhY2FtYmFzYmguY29tLmJyXC93cC1jb250ZW50XC91cGxvYWRzXC8yMDIzXC8wM1wvSk0tQ2FjYW1iYXMtQkgtMS0yLmpwZyIsInNsaWRlc2hvdyI6ImY0OTQ3MmUifQ%3D%3D" style="--column: 2; --row: 0;">
+					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH-1-2-rd7899wsnzv7ljraldqvk94umc63jfusl8m0oiweag.jpg" data-width="700" data-height="700" aria-label="" role="img"></div>
+											<div class="elementor-gallery-item__overlay"></div>
+														</a>
+							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1.jpg" data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="f49472e" data-elementor-lightbox-title="JM-Caçambas-BH--" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6OTcsInVybCI6Imh0dHBzOlwvXC9qbWNhY2FtYmFzYmguY29tLmJyXC93cC1jb250ZW50XC91cGxvYWRzXC8yMDIzXC8wM1wvSk0tQ2FjYW1iYXMtQkgtMS0xLmpwZyIsInNsaWRlc2hvdyI6ImY0OTQ3MmUifQ%3D%3D" style="--column: 3; --row: 0;">
+					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH-1-1-rd7898yyh5tx9xsnqvc8zrde0yaqbqr293yj78xsgo.jpg" data-width="700" data-height="700" aria-label="" role="img"></div>
+											<div class="elementor-gallery-item__overlay"></div>
+														</a>
+							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-.jpg" data-elementor-open-lightbox="yes" data-elementor-lightbox-slideshow="f49472e" data-elementor-lightbox-title="JM-Caçambas-BH-" data-e-action-hash="#elementor-action%3Aaction%3Dlightbox%26settings%3DeyJpZCI6OTYsInVybCI6Imh0dHBzOlwvXC9qbWNhY2FtYmFzYmguY29tLmJyXC93cC1jb250ZW50XC91cGxvYWRzXC8yMDIzXC8wM1wvSk0tQ2FjYW1iYXMtQkgtLmpwZyIsInNsaWRlc2hvdyI6ImY0OTQ3MmUifQ%3D%3D" style="--column: 4; --row: 0;">
+					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH--rd7898yyh5tx9xsnqvc8zrde0yaqbqr293yj78xsgo.jpg" data-width="700" data-height="700" aria-label="" role="img"></div>
+											<div class="elementor-gallery-item__overlay"></div>
+														</a>
+					</div>
+					</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				</div>
+		
+		
+			</div>
+
+	
+</main>
+
+			<footer data-elementor-type="footer" data-elementor-id="71" class="elementor elementor-71 elementor-location-footer" data-elementor-post-type="elementor_library">
+					<section class="elementor-section elementor-top-section elementor-element elementor-element-3232c805 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="3232c805" data-element_type="section" id="faleconosco" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-wider">
+					<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-655fb864" data-id="655fb864" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-f2d9776 elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="f2d9776" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+										<span class="elementor-icon-list-text">A Empresa</span>
+									</li>
+						</ul>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-f149c9 elementor-widget elementor-widget-text-editor" data-id="f149c9" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>A JM <strong>Caçambas BH</strong> é especializada em locação de <strong>Caçambas em Belo Horizonte</strong> MG. Solicite sua Caçamba online.</p>								</div>
+				</div>
+				<div class="elementor-element elementor-element-2ac3fb2 elementor-align-center elementor-widget elementor-widget-button" data-id="2ac3fb2" data-element_type="widget" data-widget_type="button.default">
+				<div class="elementor-widget-container">
+									<div class="elementor-button-wrapper">
+					<a class="elementor-button elementor-button-link elementor-size-sm elementor-animation-pulse" href="tel:313295-6000">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<i aria-hidden="true" class="fas fa-phone-alt"></i>			</span>
+									<span class="elementor-button-text">(31) 3295-6000</span>
+					</span>
+					</a>
+				</div>
+								</div>
+				</div>
+				<div class="elementor-element elementor-element-6b27d02 elementor-align-center elementor-widget elementor-widget-button" data-id="6b27d02" data-element_type="widget" data-widget_type="button.default">
+				<div class="elementor-widget-container">
+									<div class="elementor-button-wrapper">
+					<a class="elementor-button elementor-button-link elementor-size-sm elementor-animation-pulse" href="https://api.whatsapp.com/send/?phone=5531996838836&amp;text=Ol%C3%A1%2C+estou+entrando+em+contato+atrav%C3%A9s+do+site+JM+Ca%C3%A7ambas+BH&amp;type=phone_number&amp;app_absent=0" target="_blank">
+						<span class="elementor-button-content-wrapper">
+						<span class="elementor-button-icon">
+				<i aria-hidden="true" class="fab fa-whatsapp"></i>			</span>
+									<span class="elementor-button-text">(31) 99683-8836</span>
+					</span>
+					</a>
+				</div>
+								</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-e9ef172" data-id="e9ef172" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-6fadf8a6 elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="6fadf8a6" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+										<span class="elementor-icon-list-text">Institucional</span>
+									</li>
+						</ul>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-8c45bb4 elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="8c45bb4" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+											<a href="https://jmcacambasbh.com.br/">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-chevron-right"></i>						</span>
+										<span class="elementor-icon-list-text">Home</span>
+											</a>
+									</li>
+								<li class="elementor-icon-list-item">
+											<a href="#">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-chevron-right"></i>						</span>
+										<span class="elementor-icon-list-text">A Empresa</span>
+											</a>
+									</li>
+								<li class="elementor-icon-list-item">
+											<a href="#">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-chevron-right"></i>						</span>
+										<span class="elementor-icon-list-text">Política de Privacidade</span>
+											</a>
+									</li>
+								<li class="elementor-icon-list-item">
+											<a href="#">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-chevron-right"></i>						</span>
+										<span class="elementor-icon-list-text">Serviços</span>
+											</a>
+									</li>
+								<li class="elementor-icon-list-item">
+											<a href="#">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-chevron-right"></i>						</span>
+										<span class="elementor-icon-list-text">Orçamento Online</span>
+											</a>
+									</li>
+								<li class="elementor-icon-list-item">
+											<a href="#">
+
+												<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-chevron-right"></i>						</span>
+										<span class="elementor-icon-list-text">Fale Conosco</span>
+											</a>
+									</li>
+						</ul>
+						</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-33 elementor-top-column elementor-element elementor-element-aa08dfa" data-id="aa08dfa" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-64b83f30 elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="64b83f30" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+										<span class="elementor-icon-list-text">Localização</span>
+									</li>
+						</ul>
+						</div>
+				</div>
+				<div class="elementor-element elementor-element-31020e52 elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-id="31020e52" data-element_type="widget" data-widget_type="icon-list.default">
+				<div class="elementor-widget-container">
+							<ul class="elementor-icon-list-items">
+							<li class="elementor-icon-list-item">
+											<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-google-map"></i>						</span>
+										<span class="elementor-icon-list-text"><strong>Localização </strong><br> Belo Horizonte MG</span>
+									</li>
+								<li class="elementor-icon-list-item">
+											<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-alarm-clock1"></i>						</span>
+										<span class="elementor-icon-list-text"><strong>Atendimento</strong><br>  Seg à Sex 8 hr às 18 hr</span>
+									</li>
+								<li class="elementor-icon-list-item">
+											<span class="elementor-icon-list-icon">
+							<i aria-hidden="true" class="icon icon-phone-call2"></i>						</span>
+										<span class="elementor-icon-list-text"><strong>Telefone</strong><br> (31) 99683-8836</span>
+									</li>
+						</ul>
+						</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				<section class="elementor-section elementor-top-section elementor-element elementor-element-18240928 elementor-section-content-middle elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="18240928" data-element_type="section" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+						<div class="elementor-container elementor-column-gap-default">
+					<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-13d94897" data-id="13d94897" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-9dc7a0f elementor-widget elementor-widget-image" data-id="9dc7a0f" data-element_type="widget" data-widget_type="image.default">
+				<div class="elementor-widget-container">
+																<a href="https://virtualtecnologia.com.br/" target="_blank">
+							<img width="170" height="40" src="site/jmcacambasbh.com.br/wp-content/uploads/2023/03/criacao-site-loja-virtual.png" class="attachment-large size-large wp-image-78" alt="">								</a>
+															</div>
+				</div>
+					</div>
+		</div>
+				<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-edc24cf" data-id="edc24cf" data-element_type="column">
+			<div class="elementor-widget-wrap elementor-element-populated">
+						<div class="elementor-element elementor-element-614f974 elementor-widget elementor-widget-text-editor" data-id="614f974" data-element_type="widget" data-widget_type="text-editor.default">
+				<div class="elementor-widget-container">
+									<p>JM Caçambas BH – Locação de Caçambas.</p>								</div>
+				</div>
+					</div>
+		</div>
+					</div>
+		</section>
+				</footer>
+		
+
+
+<div class="joinchat joinchat--right joinchat--btn joinchat--show joinchat--tooltip" data-settings="{&quot;telephone&quot;:&quot;5531996838836&quot;,&quot;mobile_only&quot;:false,&quot;button_delay&quot;:3,&quot;whatsapp_web&quot;:false,&quot;qr&quot;:false,&quot;message_views&quot;:2,&quot;message_delay&quot;:10,&quot;message_badge&quot;:false,&quot;message_send&quot;:&quot;Olá, estou entrando em contato através do site JM Caçambas BH&quot;,&quot;tracking_url&quot;:&quot;https://jmcacambasbh.com.br/wp-json/joinchat/v1/track-click&quot;,&quot;message_hash&quot;:&quot;&quot;}" style="transform: scale3d(1, 1, 1);">
+	<div class="joinchat__button" role="button" tabindex="0" aria-label="Olá, posso ajudar? Contato do WhatsApp">
+									<div class="joinchat__tooltip" aria-hidden="true"><div>Olá, posso ajudar?</div></div>
+			</div>
+			</div>
+			
+			
+
+
+
+
+
+<span id="elementor-device-mode" class="elementor-screen-only"></span>
+
+
+
+
+
+
+
+
+
+
+
+
+<svg style="display: none;" class="e-font-icon-svg-symbols"></svg>
+
+
+<link rel="stylesheet" id="joinchat-css" href="site/jmcacambasbh.com.br/wp-content/plugins/creame-whatsapp-me/public/css/joinchat-btn.min__q4998ba8b.css" media="all">
+<link rel="stylesheet" href="site/_runtime/style-4.css" data-wd3-runtime-style="">
+
+
+
+<link rel="stylesheet" href="site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/lightbox.min__qb77a6f2c.css"><svg style="display: none;" class="e-font-icon-svg-symbols"></svg><div data-wd3-banner style="position:fixed;z-index:2147483647;left:16px;bottom:16px;max-width:min(560px,calc(100vw - 32px));align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(5,5,5,.92);color:#e8e8e8;border:1px solid #1d1d1d;box-shadow:0 8px 30px rgba(0,0,0,.35);font:13px/1.45 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;backdrop-filter:blur(8px)">
+  <span style="width:8px;height:8px;border-radius:50%;background:#00ffa3;flex:none"></span>
+  <span>Versão estática, sem animações. Para ver o site vivo, rode no terminal, nesta pasta: <b style="color:#00ffa3">python3 serve.py --open</b> (Windows: <b style="color:#00ffa3">py serve.py --open</b>). Passo a passo em <b style="color:#00ffa3">Como rodar.md</b>.</span>
+  <button type="button" onclick="this.parentNode.remove()" aria-label="Fechar" style="flex:none;background:none;border:0;color:#8a8a8a;font-size:18px;cursor:pointer;padding:0 2px">×</button>
+</div>
+</body></html>

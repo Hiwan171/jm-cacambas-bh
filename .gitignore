@@ -1,0 +1,16 @@
+# dependências e builds (recriados com npm install / npm run build)
+node_modules/
+dist/
+.astro/
+
+# capturas e logs de QA (geradas pelas ferramentas)
+.shots/
+*.log
+_glb/*
+!_glb/*.glb
+
+# sistema / ambiente
+.DS_Store
+Thumbs.db
+.env
+.env.*

@@ -1,0 +1,1950 @@
+{
+ "version": 1,
+ "tool": "wd3 0.1.0",
+ "captureId": "jmcacambasbh.com.br-830c6bb3",
+ "capturedAt": "2026-12-02T21:55:53+00:00",
+ "entry": {
+  "url": "https://jmcacambasbh.com.br/",
+  "path": "/",
+  "search": "",
+  "file": "site/jmcacambasbh.com.br/index.html",
+  "contentType": "text/html; charset=UTF-8"
+ },
+ "blocked": [
+  "^https?://([^/?#]+\\.)?(google\\-analytics\\.com|analytics\\.google\\.com|googletagmanager\\.com|googleadservices\\.com|doubleclick\\.net|googlesyndication\\.com|googleoptimize\\.com|connect\\.facebook\\.net|bat\\.bing\\.com|snap\\.licdn\\.com|px\\.ads\\.linkedin\\.com|analytics\\.tiktok\\.com|ct\\.pinterest\\.com|static\\.ads\\-twitter\\.com|analytics\\.twitter\\.com|tr\\.snapchat\\.com|sc\\-static\\.net|mc\\.yandex\\.ru|hotjar\\.com|hotjar\\.io|clarity\\.ms|cdn\\.segment\\.com|api\\.segment\\.io|cdn\\.mxpnl\\.com|api\\-js\\.mixpanel\\.com|api\\.mixpanel\\.com|api\\.amplitude\\.com|api2\\.amplitude\\.com|api\\-secure\\.amplitude\\.com|api\\-sr\\.amplitude\\.com|sr\\-client\\-cfg\\.amplitude\\.com|plausible\\.io|cloud\\.umami\\.is|analytics\\.umami\\.is|static\\.cloudflareinsights\\.com|cloudflareinsights\\.com|vitals\\.vercel\\-insights\\.com|browser\\-intake\\-datadoghq\\.com|browser\\-intake\\-datadoghq\\.eu|js\\-agent\\.newrelic\\.com|bam\\.nr\\-data\\.net|bam\\-cell\\.nr\\-data\\.net|fullstory\\.com|script\\.crazyegg\\.com|mouseflow\\.com|smartlook\\.com|heapanalytics\\.com|i\\.posthog\\.com|stats\\.wp\\.com|pixel\\.wp\\.com|promotekit\\.com|ingest\\.sentry\\.io|ingest\\.us\\.sentry\\.io|ingest\\.de\\.sentry\\.io|widget\\.intercom\\.io|js\\.intercomcdn\\.com|api\\-iam\\.intercom\\.io|js\\.hs\\-scripts\\.com|js\\.hs\\-analytics\\.net|js\\.hs\\-banner\\.com|js\\.hscollectedforms\\.net|js\\.usemessages\\.com|track\\.hubspot\\.com|client\\.crisp\\.chat|embed\\.tawk\\.to|js\\.driftt\\.com|static\\.zdassets\\.com|ekr\\.zdassets\\.com|cdn\\.cookielaw\\.org|geolocation\\.onetrust\\.com|consent\\.cookiebot\\.com|consentcdn\\.cookiebot\\.com|app\\.usercentrics\\.eu|api\\.usercentrics\\.eu|cdn\\.iubenda\\.com|cmp\\.osano\\.com|cdn\\.termly\\.io)(:\\d+)?([/?#]|$)",
+  "/rpc/increment_shared_code_views",
+  "^https?://(umami|analytics|stats|plausible)\\.[^/]+/(api/send|api/collect|api/event|script\\.js)",
+  "/g/c(ollect)?\\?v=2&",
+  "sentry\\.io/api/\\d+/(envelope|store)",
+  "/api/meta-capi",
+  "^https?://(leadtracker|tracking|track|events?|collect)\\.[^/]+/",
+  "^https?://a\\.vturb\\.com/",
+  "facebook\\.com/tr[/?]",
+  "/_vercel/(speed-)?insights/",
+  "/cdn-cgi/rum",
+  "/cdn-cgi/challenge-platform/",
+  "google\\.com/(pagead|ads)/"
+ ],
+ "volatileParams": [
+  "v",
+  "_rsc",
+  "dpl",
+  "_",
+  "t",
+  "ts",
+  "timestamp",
+  "cb",
+  "cachebust",
+  "cacheBust",
+  "nocache",
+  "rnd",
+  "rand",
+  "random",
+  "_t"
+ ],
+ "entries": [
+  {
+   "url": "https://jmcacambasbh.com.br/",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/html; charset=UTF-8",
+   "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "link": "<https://jmcacambasbh.com.br/wp-json/>; rel=\"https://api.w.org/\", <https://jmcacambasbh.com.br/wp-json/wp/v2/pages/66>; rel=\"alternate\"; title=\"JSON\"; type=\"application/json\", <https://jmcacambasbh.com.br/>; rel=shortlink"
+   },
+   "resourceType": "document",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/index.html",
+   "size": 106507,
+   "modes": [
+    "navigate"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/reset.css?ver=3.5.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/reset__qf2958dea.css",
+   "size": 5875,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/theme.css?ver=3.5.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/theme__qf2958dea.css",
+   "size": 5827,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/header-footer.css?ver=3.5.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/css/header-footer__qf2958dea.css",
+   "size": 7534,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/frontend.min__qb77a6f2c.css",
+   "size": 53614,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-13.css?ver=1796125462",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-13__q0dbaab56.css",
+   "size": 12764,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-icon-list.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-icon-list.min__qb77a6f2c.css",
+   "size": 10470,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-social-icons.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-social-icons.min__qb77a6f2c.css",
+   "size": 5150,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/apple-webkit.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/apple-webkit.min__qb77a6f2c.css",
+   "size": 7025,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-image.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-image.min__qb77a6f2c.css",
+   "size": 254,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-nav-menu.min.css?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-nav-menu.min__q5d508453.css",
+   "size": 27364,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/e-animation-pulse.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/e-animation-pulse.min__qb77a6f2c.css",
+   "size": 318,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min.css?ver=5.44.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/eicons/css/elementor-icons.min__qad6d7b8a.css",
+   "size": 21256,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInRight.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInRight.min__qb77a6f2c.css",
+   "size": 139,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-heading.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/widget-heading.min__qb77a6f2c.css",
+   "size": 600,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInUp.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeInUp.min__qb77a6f2c.css",
+   "size": 130,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-animated-headline.min.css?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-animated-headline.min__q5d508453.css",
+   "size": 11862,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/common.css?ver=4.3.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/common__qaaadaab1.css",
+   "size": 158438,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/button.css?ver=4.3.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/button__qaaadaab1.css",
+   "size": 1212,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/icon-box.css?ver=4.3.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/widgets/init/assets/css/icon-box__qaaadaab1.css",
+   "size": 6429,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/e-animation-float.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/e-animation-float.min__qb77a6f2c.css",
+   "size": 244,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeIn.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/fadeIn.min__qb77a6f2c.css",
+   "size": 77,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/slideInDown.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/slideInDown.min__qb77a6f2c.css",
+   "size": 153,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/zoomIn.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/animations/styles/zoomIn.min__qb77a6f2c.css",
+   "size": 106,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min.css?ver=8.4.5",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/swiper/v8/css/swiper.min__qfd55fa22.css",
+   "size": 16471,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/e-swiper.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/e-swiper.min__qb77a6f2c.css",
+   "size": 5486,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-gallery.min.css?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/widget-gallery.min__q5d508453.css",
+   "size": 5946,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/e-gallery/css/e-gallery.min.css?ver=1.2.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/e-gallery/css/e-gallery.min__qd9f86ea3.css",
+   "size": 3303,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/conditionals/transitions.min.css?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/css/conditionals/transitions.min__q5d508453.css",
+   "size": 7256,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-66.css?ver=1796125462",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-66__q0dbaab56.css",
+   "size": 51228,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-68.css?ver=1796125462",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-68__q0dbaab56.css",
+   "size": 10728,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-71.css?ver=1796125462",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-71__q0dbaab56.css",
+   "size": 15419,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/manrope.css?ver=1749057248",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/manrope__q493a1847.css",
+   "size": 16856,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/robotoslab.css?ver=1749057251",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/robotoslab__qfa0592ef.css",
+   "size": 25137,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/roboto.css?ver=1749057257",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/roboto__qf0b6eab2.css",
+   "size": 107892,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/poppins.css?ver=1749057260",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/css/poppins__qb528f32c.css",
+   "size": 24035,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min.css?ver=5.15.3",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/fontawesome.min__q8dca8df8.css",
+   "size": 58071,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min.css?ver=5.15.3",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/brands.min__q8dca8df8.css",
+   "size": 675,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min.css?ver=5.15.3",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/css/solid.min__q8dca8df8.css",
+   "size": 669,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/modules/elementskit-icon-pack/assets/css/ekiticons.css?ver=4.3.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/modules/elementskit-icon-pack/assets/css/ekiticons__qaaadaab1.css",
+   "size": 83510,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-includes/js/jquery/jquery.min.js?ver=3.7.1",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-includes/js/jquery/jquery.min__qc8a53ae4.js",
+   "size": 87553,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-includes/js/jquery/jquery-migrate.min__qed1ec5e4.js",
+   "size": 13577,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco.png",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/png",
+   "headers": {
+    "content-type": "image/png"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/03/funco-branco.png",
+   "size": 208988,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-2.jpg",
+   "size": 44154,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/05/000.png",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/png",
+   "headers": {
+    "content-type": "image/png"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/05/000.png",
+   "size": 418343,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/js/hello-frontend.js?ver=3.5.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/themes/hello-elementor/assets/js/hello-frontend__qf2958dea.js",
+   "size": 1830,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/frontend-modules.min__qb77a6f2c.js",
+   "size": 59579,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-includes/js/jquery/ui/core.min__qf16cc6b0.js",
+   "size": 18674,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/frontend.min__qb77a6f2c.js",
+   "size": 32362,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/webpack.runtime.min__qb77a6f2c.js",
+   "size": 5707,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/lib/smartmenus/jquery.smartmenus.min.js?ver=1.2.1",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/lib/smartmenus/jquery.smartmenus.min__qf5aa9050.js",
+   "size": 24109,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/e-gallery/js/e-gallery.min.js?ver=1.2.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/e-gallery/js/e-gallery.min__qd9f86ea3.js",
+   "size": 15347,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/webpack-pro.runtime.min.js?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/webpack-pro.runtime.min__q5d508453.js",
+   "size": 6248,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-includes/js/dist/hooks.min__q158a3452.js",
+   "size": 5107,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-includes/js/dist/i18n.min__q60189b8e.js",
+   "size": 5791,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min__qfd55fa22.js",
+   "size": 143709,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/roboto-kfo7cnqeu92fr1me7ksn66agldtyluama3yuba.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/roboto-kfo7cnqeu92fr1me7ksn66agldtyluama3yuba.woff2",
+   "size": 40128,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/manrope-xn7gyhe41ni1adirggexsg.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/manrope-xn7gyhe41ni1adirggexsg.woff2",
+   "size": 24836,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxieyp8kv8jhgfvrjjfecg.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxieyp8kv8jhgfvrjjfecg.woff2",
+   "size": 7884,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrlcz7z1xlfq.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrlcz7z1xlfq.woff2",
+   "size": 7816,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/05/Locacao-de-Cacambas-em-BH.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "mobile",
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/05/Locacao-de-Cacambas-em-BH.jpg",
+   "size": 175710,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrlgt9z1xlfq.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrlgt9z1xlfq.woff2",
+   "size": 7748,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrlej6z1xlfq.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrlej6z1xlfq.woff2",
+   "size": 8000,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxidyp8kv8jhgfvrjjlmg1hvf9eo.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxidyp8kv8jhgfvrjjlmg1hvf9eo.woff2",
+   "size": 8504,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxigyp8kv8jhgfvrjjluchta.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxigyp8kv8jhgfvrjjluchta.woff2",
+   "size": 8668,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrldd4z1xlfq.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/google-fonts/fonts/poppins-pxibyp8kv8jhgfvrldd4z1xlfq.woff2",
+   "size": 7824,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-brands-400.woff2",
+   "size": 81612,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/font-awesome/webfonts/fa-solid-900.woff2",
+   "size": 78196,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/creame-whatsapp-me/public/css/joinchat-btn.min.css?ver=6.4.5",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/creame-whatsapp-me/public/css/joinchat-btn.min__q4998ba8b.css",
+   "size": 7023,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/frontend.min.js?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/frontend.min__q5d508453.js",
+   "size": 24288,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/elements-handlers.min.js?ver=3.32.2",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/elements-handlers.min__q5d508453.js",
+   "size": 44670,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/03/criacao-site-loja-virtual.png",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/png",
+   "headers": {
+    "content-type": "image/png"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/03/criacao-site-loja-virtual.png",
+   "size": 5804,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/03/ba-1.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/03/ba-1.jpg",
+   "size": 76814,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/03/ba-2.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/03/ba-2.jpg",
+   "size": 124009,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/modules/elementskit-icon-pack/assets/fonts/elementskit.woff?itek3h",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/x-font-woff",
+   "headers": {
+    "content-type": "application/x-font-woff"
+   },
+   "resourceType": "font",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementskit-lite/modules/elementskit-icon-pack/assets/fonts/elementskit__qc82ced25.woff",
+   "size": 464672,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/creame-whatsapp-me/public/js/joinchat.min.js?ver=6.4.5",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/creame-whatsapp-me/public/js/joinchat.min__q4998ba8b.js",
+   "size": 12952,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/google-site-kit/dist/assets/js/googlesitekit-events-provider-content-events-90bacb156ab34fa090db.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/google-site-kit/dist/assets/js/googlesitekit-events-provider-content-events-90bacb156ab34fa090db.js",
+   "size": 8306,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/dialog.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/dialog.min__qb77a6f2c.css",
+   "size": 16528,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/lightbox.min.css?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/css/conditionals/lightbox.min__qb77a6f2c.css",
+   "size": 11291,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/lightbox.408665be3d65f6ab17f0.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/lightbox.408665be3d65f6ab17f0.bundle.min.js",
+   "size": 28964,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/eicons/fonts/eicons.woff2?5.44.0",
+   "method": "GET",
+   "status": 200,
+   "contentType": "font/woff2",
+   "headers": {
+    "content-type": "font/woff2"
+   },
+   "resourceType": "font",
+   "passes": [
+    "mobile",
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/eicons/fonts/eicons__q94850f56.woff2",
+   "size": 103532,
+   "modes": [
+    "cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/dialog/dialog.min.js?ver=4.9.3",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "mobile",
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/dialog/dialog.min__qfc784784.js",
+   "size": 11622,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/section-frontend-handlers.d85ab872da118940910d.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "mobile",
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/section-frontend-handlers.d85ab872da118940910d.bundle.min.js",
+   "size": 489,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/share-link/share-link.min.js?ver=3.32.4",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "mobile",
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/lib/share-link/share-link.min__qb77a6f2c.js",
+   "size": 2752,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/shared-frontend-handlers.4c8abccc3e268b0767b2.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/shared-frontend-handlers.4c8abccc3e268b0767b2.bundle.min.js",
+   "size": 8525,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/nav-menu.0edc0c22e9f3101552ed.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/nav-menu.0edc0c22e9f3101552ed.bundle.min.js",
+   "size": 5301,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/animated-headline.c009d6fa482515df23f8.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/animated-headline.c009d6fa482515df23f8.bundle.min.js",
+   "size": 7765,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/text-editor.abc8f59c62f2820dc25a.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor/assets/js/text-editor.abc8f59c62f2820dc25a.bundle.min.js",
+   "size": 1392,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/gallery.1628df47530ab42dafba.bundle.min.js",
+   "method": "GET",
+   "status": 200,
+   "contentType": "application/javascript",
+   "headers": {
+    "content-type": "application/javascript"
+   },
+   "resourceType": "script",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/plugins/elementor-pro/assets/js/gallery.1628df47530ab42dafba.bundle.min.js",
+   "size": 5977,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/03/JM-Cacambas-BH-1-1.jpg",
+   "size": 55420,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/04/Capina.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/04/Capina.jpg",
+   "size": 125808,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/04/madeira-entulho.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/04/madeira-entulho.jpg",
+   "size": 87709,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/04/entulho-em-belo-horizonte.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/04/entulho-em-belo-horizonte.jpg",
+   "size": 102740,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/2023/05/Imagem-do-WhatsApp-de-2023-03-22-as-12.09.47.jpg",
+   "size": 59982,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/Cacambas-em-BH-rd789bsh1nxs8rokaek4p8nrt3wtyu299hwzn2tly0.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/Cacambas-em-BH-rd789bsh1nxs8rokaek4p8nrt3wtyu299hwzn2tly0.jpg",
+   "size": 67262,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH0-rd789bsh1nxs8rokaek4p8nrt3wtyu299hwzn2tly0.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH0-rd789bsh1nxs8rokaek4p8nrt3wtyu299hwzn2tly0.jpg",
+   "size": 65103,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH-1-2-rd7899wsnzv7ljraldqvk94umc63jfusl8m0oiweag.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH-1-2-rd7899wsnzv7ljraldqvk94umc63jfusl8m0oiweag.jpg",
+   "size": 54908,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH-1-1-rd7898yyh5tx9xsnqvc8zrde0yaqbqr293yj78xsgo.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH-1-1-rd7898yyh5tx9xsnqvc8zrde0yaqbqr293yj78xsgo.jpg",
+   "size": 65347,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH--rd7898yyh5tx9xsnqvc8zrde0yaqbqr293yj78xsgo.jpg",
+   "method": "GET",
+   "status": 200,
+   "contentType": "image/jpeg",
+   "headers": {
+    "content-type": "image/jpeg"
+   },
+   "resourceType": "image",
+   "passes": [
+    "desktop",
+    "mobile"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/thumbs/JM-Cacambas-BH--rd7898yyh5tx9xsnqvc8zrde0yaqbqr293yj78xsgo.jpg",
+   "size": 85572,
+   "modes": [
+    "no-cors"
+   ]
+  },
+  {
+   "url": "https://jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-204.css?ver=1796212177",
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/css",
+   "headers": {
+    "content-type": "text/css"
+   },
+   "resourceType": "stylesheet",
+   "passes": [
+    "desktop"
+   ],
+   "file": "site/jmcacambasbh.com.br/wp-content/uploads/elementor/css/post-204__qd3d41603.css",
+   "size": 293,
+   "modes": [
+    "no-cors"
+   ]
+  }
+ ],
+ "videos": {
+  "posters": {},
+  "onlineHosts": []
+ }
+}

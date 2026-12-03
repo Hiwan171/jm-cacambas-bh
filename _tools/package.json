@@ -1,0 +1,19 @@
+{
+  "name": "_tools",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1"
+  },
+  "dependencies": {
+    "potrace": "^2.1.8"
+  }
+}

@@ -1,0 +1,49 @@
+---
+import { hipercentro } from '../data/site';
+import { hipercentroOpen } from '../data/rules';
+// week as rows Mon → Sun, 24 hour cells each (derived from the published rules)
+const days = [
+  { d: 1, label: 'Seg' }, { d: 2, label: 'Ter' }, { d: 3, label: 'Qua' }, { d: 4, label: 'Qui' },
+  { d: 5, label: 'Sex' }, { d: 6, label: 'Sáb' }, { d: 0, label: 'Dom' },
+];
+const hours = Array.from({ length: 24 }, (_, h) => h);
+---
+<section class="hiper" data-tone="asfalto" aria-labelledby="hiper-title">
+  <div class="hiper__head wrap grid">
+    <h2 id="hiper-title" class="stencil hiper__title" data-split="lines">{hipercentro.title.split(' ').map((w, i) => <><span class="w">{w}</span>{i === 0 ? ' ' : ''}</>)}</h2>
+    <p class="lead hiper__lead" data-reveal="up">{hipercentro.lead}</p>
+    <p class="hiper__status plaqueta" data-hiper-status data-state="unknown" aria-live="polite">
+      <span class="hiper__dot" aria-hidden="true"></span>
+      <span data-hiper-label>Horários de BH</span>
+      <span class="hiper__clock num" data-hiper-clock></span>
+    </p>
+  </div>
+
+  <ul class="hiper__rules wrap">
+    {hipercentro.rules.map((r) => (
+      <li class="hiper__rule grid">
+        <p class="plaqueta hiper__rule-k">{r.label}</p>
+        <p class="stencil hiper__rule-big" aria-hidden="true">{r.big}</p>
+        <p class="hiper__rule-small">{r.small}</p>
+      </li>
+    ))}
+  </ul>
+
+  <figure class="hiper__week wrap">
+    <div class="hiper__grid" data-hiper-grid role="img" aria-label="Semana de 24 horas: liberado de segunda a sexta das 20 às 7 horas, e do sábado às 14 horas até segunda às 7 horas.">
+      <span class="hiper__corner" aria-hidden="true"></span>
+      {hours.map((h) => <span class="hiper__hour num" aria-hidden="true">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>)}
+      {days.map((day) => (
+        <>
+          <span class="hiper__day plaqueta" aria-hidden="true">{day.label}</span>
+          {hours.map((h) => <span class:list={['hiper__cell', { 'is-open': hipercentroOpen(day.d, h) }]} data-cell={`${day.d}-${h}`} aria-hidden="true"></span>)}
+        </>
+      ))}
+    </div>
+    <figcaption class="hiper__legend plaqueta">
+      <span><i class="is-open"></i> Colocação liberada</span>
+      <span><i></i> Fora do horário</span>
+      <span><i class="is-now"></i> Agora</span>
+    </figcaption>
+  </figure>
+</section>

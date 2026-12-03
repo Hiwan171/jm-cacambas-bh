@@ -1,0 +1,54 @@
+---
+// Photo gallery. Static: a grid. With motion allowed (motion/gallery.ts sets [data-carousel]) the
+// section locks, the photos turn on a tilted ring around the giant title, then fly one by one
+// into the same grid. Ring copies (to fill the circle) are hidden from assistive tech.
+import { Image } from 'astro:assets';
+import { empresa } from '../data/site';
+import { photos } from '../data/photos';
+interface Props { link?: boolean }
+const { link = true } = Astro.props;
+const items = empresa.photos;
+---
+<section class:list={['gal', { 'gal--full': !link }]} data-tone="concreto" aria-labelledby="gal-title" data-gal>
+  <div class="gal__stage">
+    <div class="gal__scene" data-gal-scene>
+      <span class="gal__orbit" aria-hidden="true" data-gal-orbit></span>
+      <span class="gal__orbit" aria-hidden="true" data-gal-orbit></span>
+      <div class="gal__head wrap" data-gal-head>
+        <p class="plaqueta gal__kicker">{link ? 'JM Caçambas BH' : 'Belo Horizonte MG'}</p>
+        <h2 id="gal-title" class="stencil gal__title" data-split="chars">{empresa.gallery}</h2>
+      </div>
+      <ul class="gal__wall wrap">
+        {items.map((p, i) => (
+          <li class="gal__card" data-gal-card>
+            <figure class="gal__frame">
+              <Image src={photos[p.photo]} alt={p.alt} widths={[400, 640, 900]} sizes="(max-width: 767px) 46vw, 30vw" loading="lazy" decoding="async" />
+            </figure>
+          </li>
+        ))}
+        {link && (
+          <li class="gal__card gal__card--tile" data-gal-card>
+            <a class="gal__tile" href="/a-empresa/">
+              <span class="plaqueta gal__tile-k">{empresa.kicker}</span>
+              <span class="stencil gal__tile-t">{empresa.title}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span>
+            </a>
+          </li>
+        )}
+      </ul>
+      <div class="gal__twins" aria-hidden="true">
+        {items.map((p) => (
+          <div class="gal__card gal__card--twin" data-gal-twin>
+            <figure class="gal__frame">
+              <Image src={photos[p.photo]} alt="" widths={[400, 640]} sizes="(max-width: 767px) 46vw, 24vw" loading="lazy" decoding="async" />
+            </figure>
+          </div>
+        ))}
+        {link && (
+          <div class="gal__card gal__card--twin gal__card--tile" data-gal-twin>
+            <span class="gal__tile"><span class="stencil gal__tile-t">{empresa.title}</span></span>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

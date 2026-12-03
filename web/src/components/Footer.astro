@@ -1,0 +1,71 @@
+---
+import { site, contato, footer, empresa, servicos, hero } from '../data/site';
+interface Props { cta?: boolean; about?: boolean }
+const { cta = true, about = true } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="footer" data-tone="asfalto">
+  {cta && (
+    <section class="cta wrap" aria-labelledby="cta-title">
+      <p class="plaqueta cta__kicker">{contato.kicker}</p>
+      <h2 id="cta-title" class="stencil cta__title" data-split="chars">{contato.title}</h2>
+      <div class="cta__row">
+        <p class="lead cta__text">{contato.text}</p>
+        <div class="cta__actions">
+          <a class="btn btn--amarelo btn--lg" href={site.whatsapp} target="_blank" rel="noopener">
+            <span class="roll"><span>{hero.chat}</span><span aria-hidden="true">{hero.chat}</span></span>
+            <svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </a>
+          <a class="cta__phone stencil" href={site.phones.mobile.href}><span class="sr-only">Ligar para </span>{site.phones.mobile.label}</a>
+          <a class="cta__phone stencil" href={site.phones.fixed.href}><span class="sr-only">Ligar para </span>{site.phones.fixed.label}</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <div class="foot wrap">
+    <div class="foot__about">
+      <a class="brand" href="/">
+        <img class="brand__logo" src="/img/logo-jm.svg" width="1360" height="968" alt="JM Caçambas BH" />
+      </a>
+      {about && <p class="foot__text">{empresa.about}</p>}
+      <ul class="foot__social">
+        {site.socials.map((s) => <li><a class="util" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+    <nav class="foot__col" aria-label="Institucional">
+      <h2 class="plaqueta foot__h">{footer.institucional}</h2>
+      <ul>
+        {footer.links.map((l) => <li><a class="util" href={l.href}>{l.label}</a></li>)}
+        <li><a class="util" href={site.whatsapp} target="_blank" rel="noopener">{hero.cta}</a></li>
+        <li><a class="util" href="/contato/">Fale Conosco</a></li>
+      </ul>
+    </nav>
+    <div class="foot__col">
+      <h2 class="plaqueta foot__h">{footer.servicesTitle}</h2>
+      <ul>
+        {servicos.items.map((s) => <li><a class="util" href="/servicos/">{s.title}</a></li>)}
+      </ul>
+    </div>
+    <div class="foot__col">
+      <h2 class="plaqueta foot__h">{footer.localizacao}</h2>
+      <p>{site.city}</p>
+      <h2 class="plaqueta foot__h">{footer.atendimento}</h2>
+      <p>{site.hours}</p>
+    </div>
+    <div class="foot__col">
+      <h2 class="plaqueta foot__h">{footer.telefone}</h2>
+      <p><a class="util num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a></p>
+      <p><a class="util num" href={site.phones.fixed.href}>{site.phones.fixed.label}</a></p>
+      {site.emails.map((e) => <p><a class="util" href={`mailto:${e}`}>{e}</a></p>)}
+    </div>
+  </div>
+
+  <div class="foot__base wrap">
+    <p class="plaqueta">© {year} {footer.legal}</p>
+    <p class="plaqueta num">CNPJ {site.cnpj}</p>
+  </div>
+  <div class="foot__mark" aria-hidden="true">
+    <span class="stencil">JM</span>
+  </div>
+</footer>

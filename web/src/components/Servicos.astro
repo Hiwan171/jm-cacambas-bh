@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import { servicos } from '../data/site';
+import { photos } from '../data/photos';
+interface Props { detail?: boolean; h?: 'h1' | 'h2' }
+const { detail = false, h = 'h2' } = Astro.props;
+const H = h;
+const Item = h === 'h1' ? 'h2' : 'h3';
+---
+<section class:list={['svc', { 'svc--detail': detail }]} data-tone="concreto" aria-labelledby="svc-title">
+  <div class="svc__head wrap grid">
+    <p class="plaqueta svc__kicker">{servicos.kicker}</p>
+    <H id="svc-title" class="stencil svc__title" data-split="chars" data-intro={h === 'h1' ? '' : undefined}>{servicos.title}</H>
+  </div>
+
+  <ol class="svc__list wrap">
+    {servicos.items.map((s, i) => (
+      <li class="svc__row" id={`servico-${i + 1}`}>
+        <div class="svc__inner">
+          <Item class="svc__name">{s.title}</Item>
+          <p class="svc__text">{s.text}</p>
+          <figure class="svc__fig">
+            <Image src={photos[s.photo]} alt={s.alt} widths={[360, 560]} sizes="(max-width: 767px) 40vw, 18vw" loading="lazy" decoding="async" />
+          </figure>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <p class="svc__statement stencil wrap" data-split="lines">{servicos.statement}</p>
+</section>

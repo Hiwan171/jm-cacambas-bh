@@ -1,0 +1,49 @@
+>> leg
+info: Meshy_AI_Isolated_3D_product_render_of_a_single_20261202_texture (1).glb (9.65 MB) → leg.s.glb (4.59 MB)
+info: leg.s.glb (4.59 MB) → leg.r.glb (447.33 KB)
+info: leg.r.glb (447.33 KB) → leg.p.glb (237.54 KB)
+info: prune: Removed types... Accessor (4)
+info: prune: Removed types... Accessor (3)
+info: leg.p.glb (237.54 KB) → leg.glb (101.01 KB)
+-rw-r--r-- 1 User 197121 101012 Dec  2 19:09 _glb2/leg.glb
+>> arms
+info: Meshy_AI_Isolated_3D_product_render_of_a_pair_of_20261202_texture.glb (22.32 MB) → arms.s.glb (8.76 MB)
+info: arms.s.glb (8.76 MB) → arms.r.glb (1.15 MB)
+info: arms.r.glb (1.15 MB) → arms.p.glb (648.34 KB)
+info: prune: Removed types... Accessor (4)
+info: prune: Removed types... Accessor (3)
+info: arms.p.glb (648.34 KB) → arms.glb (288.86 KB)
+-rw-r--r-- 1 User 197121 288860 Dec  2 19:09 _glb2/arms.glb
+>> cacamba
+info: Meshy_AI_Isolated_3D_product_render_of_an_empty_20261202_texture.glb (26.57 MB) → cacamba.s.glb (7.95 MB)
+info: cacamba.s.glb (7.95 MB) → cacamba.r.glb (2.27 MB)
+info: cacamba.r.glb (2.27 MB) → cacamba.p.glb (689.37 KB)
+info: prune: Removed types... Accessor (4)
+info: prune: Removed types... Accessor (3)
+info: cacamba.p.glb (689.37 KB) → cacamba.glb (324.42 KB)
+-rw-r--r-- 1 User 197121 324420 Dec  2 19:09 _glb2/cacamba.glb
+>> body
+info: Meshy_AI_Isolated_3D_product_render_of_a_long_red_20261202_texture.glb (38.65 MB) → body.s.glb (9.57 MB)
+info: body.s.glb (9.57 MB) → body.r.glb (4.05 MB)
+info: body.r.glb (4.05 MB) → body.p.glb (2.6 MB)
+info: prune: Removed types... Accessor (4)
+info: prune: Removed types... Accessor (3)
+info: body.p.glb (2.6 MB) → body.glb (1.07 MB)
+-rw-r--r-- 1 User 197121 1073756 Dec  2 19:09 _glb2/body.glb
+>> wheel
+info: Meshy_AI_Isolated_3D_product_render_of_a_single_20261202_texture.glb (89.17 MB) → wheel.s.glb (8.27 MB)
+info: wheel.s.glb (8.27 MB) → wheel.r.glb (1.28 MB)
+info: wheel.r.glb (1.28 MB) → wheel.p.glb (729.64 KB)
+info: prune: Removed types... Accessor (4)
+info: prune: Removed types... Accessor (3)
+info: wheel.p.glb (729.64 KB) → wheel.glb (353 KB)
+-rw-r--r-- 1 User 197121 353004 Dec  2 19:10 _glb2/wheel.glb
+>> dual
+info: Meshy_AI_Isolated_3D_product_render_of_a_heavy_20261202_texture.glb (146.15 MB) → dual.s.glb (7.74 MB)
+info: dual.s.glb (7.74 MB) → dual.r.glb (1.37 MB)
+info: dual.r.glb (1.37 MB) → dual.p.glb (857.83 KB)
+info: prune: Removed types... Accessor (4)
+info: prune: Removed types... Accessor (3)
+info: dual.p.glb (857.83 KB) → dual.glb (409.7 KB)
+-rw-r--r-- 1 User 197121 409700 Dec  2 19:10 _glb2/dual.glb
+DONE

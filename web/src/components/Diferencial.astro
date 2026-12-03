@@ -1,0 +1,29 @@
+---
+import { diferencial, site } from '../data/site';
+interface Props { only?: string[]; headingLevel?: 'h2' | 'h3' }
+const { only } = Astro.props;
+const items = only ? diferencial.items.filter((i) => only.includes(i.title)) : diferencial.items;
+---
+<section class="dif" data-tone="azul" aria-labelledby="dif-title">
+  <div class="dif__head wrap">
+    <p class="plaqueta dif__kicker">{diferencial.kicker}</p>
+    <h2 id="dif-title" class="stencil dif__title" data-split="chars">{diferencial.title}</h2>
+  </div>
+
+  <div class="dif__paint wrap">
+    <p class="dif__stamp plaqueta num" aria-hidden="true"><span>JM</span><span>{site.cnpj}</span></p>
+    <a class="dif__call" href={site.phones.fixed.href} aria-label={`Ligar para ${site.phones.fixed.label}`}><span class="dif__number stencil" data-paint>3295-6000</span></a>
+  </div>
+
+  <ul class="dif__list">
+    {items.map((it) => (
+      <li class="dif__item wrap">
+        <span class="dif__rib" aria-hidden="true"></span>
+        <div class="dif__row grid">
+          <h3 class="stencil dif__h" data-split="lines">{it.title}</h3>
+          <p class="dif__p lead" data-reveal="up">{it.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

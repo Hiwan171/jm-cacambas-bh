@@ -1,0 +1,19 @@
+---
+// First-load: the caçamba profile fills with blue while the truck and fonts load (0,0 → 5,0 m³).
+---
+<div id="loader" role="status" aria-label="Carregando">
+  <div class="loader__shape" data-loader-out>
+    <svg viewBox="0 0 340 160" aria-hidden="true">
+      <defs>
+        <clipPath id="loader-clip"><path d="M4 4 H336 L300 156 H40 Z" /></clipPath>
+      </defs>
+      <g clip-path="url(#loader-clip)">
+        <rect class="loader__fill" data-loader-fill x="0" y="0" width="340" height="160" fill="#1c3d93" />
+      </g>
+      <path d="M4 4 H336 L300 156 H40 Z" fill="none" stroke="#141517" stroke-width="4" stroke-linejoin="miter" />
+      <path d="M22 54 H318 M34 104 H306" stroke="#141517" stroke-width="3" opacity="0.35" />
+    </svg>
+  </div>
+  <div class="loader__count" data-loader-out><span data-loader-count>0,0</span> m³</div>
+  <p class="plaqueta loader__label" data-loader-out>Caçamba padrão</p>
+</div>

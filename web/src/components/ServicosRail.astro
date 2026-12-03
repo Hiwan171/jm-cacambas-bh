@@ -1,0 +1,60 @@
+---
+// Home services: the section locks and scrolling runs a horizontal rail. Each service hangs from
+// a hook by two chains, shaped like a caçamba side, and swings with the rail's inertia.
+// Without JS or with reduced motion it is a plain vertical list (data-rail is never set).
+import { Image } from 'astro:assets';
+import { servicos } from '../data/site';
+import { photos } from '../data/photos';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="svr" data-tone="concreto" aria-labelledby="svr-title" data-svr>
+  <div class="svr__stage">
+    <div class="svr__meta wrap" aria-hidden="true">
+      <span class="plaqueta svr__count"><b data-svr-count>01</b> / {pad(servicos.items.length)}</span>
+      <span class="svr__meter"><i data-svr-meter></i></span>
+    </div>
+    <div class="svr__rail" aria-hidden="true"></div>
+
+    <div class="svr__track" data-svr-track>
+      <div class="svr__intro">
+        <p class="plaqueta svr__kicker">{servicos.kicker}</p>
+        <h2 id="svr-title" class="stencil svr__title" data-split="chars">{servicos.title}</h2>
+      </div>
+
+      <ol class="svr__list">
+        {servicos.items.map((s, i) => (
+          <li class="svr__item" style={`--i:${i}`}>
+            <a class="svr__panel" href={`/servicos/#servico-${i + 1}`} data-svr-panel>
+              <span class="svr__trolley" aria-hidden="true"></span>
+              <div class="svr__hang" data-svr-hang>
+                <svg class="svr__chains" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M50 0 L0 100 M50 0 L100 100" />
+                </svg>
+                <svg class="svr__hook" viewBox="0 0 24 32" aria-hidden="true">
+                  <path class="svr__hook-shank" d="M12 -10 V9" />
+                  <circle cx="12" cy="10.5" r="2.6" />
+                  <path d="M12 13 C4.5 13 3.5 21 5.5 25 C8 30 16.5 30 18.5 25 L19.5 21" />
+                </svg>
+                <figure class="svr__card" data-svr-card>
+                  <Image src={photos[s.photo]} alt={s.alt} widths={[480, 760, 1100]} sizes="(max-width: 767px) 82vw, 44vw" loading="lazy" decoding="async" data-svr-img />
+                  <span class="svr__num stencil" aria-hidden="true">{pad(i + 1)}</span>
+                </figure>
+              </div>
+              <div class="svr__body">
+                <h3 class="svr__name">{s.title}</h3>
+                <p class="svr__text">{s.text}</p>
+                <span class="svr__more plaqueta" aria-hidden="true">Saiba mais
+                  <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="svr__end">
+        <p class="stencil svr__statement">{servicos.statement}</p>
+      </div>
+    </div>
+  </div>
+</section>
