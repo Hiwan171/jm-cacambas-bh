@@ -12,6 +12,19 @@ export function startRail() {
   onPage(() => {
     const root = document.querySelector<HTMLElement>('[data-svr]');
     if (!root || prefersReducedMotion()) return;
+    if (root.dataset.svc3d) {
+      // the 3D Serviços has it (motion/hero.ts); if the 3D fails it hands the section back
+      let stop: (() => void) | undefined;
+      const back = () => { stop = run(root); };
+      root.addEventListener('svc:off', back, { once: true });
+      return () => { root.removeEventListener('svc:off', back); stop?.(); };
+    }
+    return run(root);
+  });
+}
+
+function run(root: HTMLElement) {
+  {
     const stage = root.querySelector<HTMLElement>('.svr__stage')!;
     const track = root.querySelector<HTMLElement>('[data-svr-track]')!;
     const hangs = [...root.querySelectorAll<HTMLElement>('[data-svr-hang]')];
@@ -116,5 +129,5 @@ export function startRail() {
       hangs.forEach((h) => { h.style.rotate = ''; h.style.removeProperty('--lower'); });
       imgs.forEach((i) => i?.style.removeProperty('--px'));
     };
-  });
+  }
 }

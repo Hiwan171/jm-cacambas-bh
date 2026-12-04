@@ -6,19 +6,31 @@ const { cta = true, about = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="footer" data-tone="asfalto">
+  <!-- After the gallery (home): the finale (motion/finale.ts). The gallery's photos fall into a caçamba on a
+       parked truck, which delivers it at your door; the contact is laid over its painted side. Without the
+       3D (no WebGL, reduced motion, other pages) this is the plain contact block. -->
   {cta && (
-    <section class="cta wrap" aria-labelledby="cta-title">
-      <p class="plaqueta cta__kicker">{contato.kicker}</p>
-      <h2 id="cta-title" class="stencil cta__title" data-split="chars">{contato.title}</h2>
-      <div class="cta__row">
-        <p class="lead cta__text">{contato.text}</p>
-        <div class="cta__actions">
-          <a class="btn btn--amarelo btn--lg" href={site.whatsapp} target="_blank" rel="noopener">
-            <span class="roll"><span>{hero.chat}</span><span aria-hidden="true">{hero.chat}</span></span>
-            <svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          </a>
-          <a class="cta__phone stencil" href={site.phones.mobile.href}><span class="sr-only">Ligar para </span>{site.phones.mobile.label}</a>
-          <a class="cta__phone stencil" href={site.phones.fixed.href}><span class="sr-only">Ligar para </span>{site.phones.fixed.label}</a>
+    <section class="cta" aria-labelledby="cta-title" data-cta>
+      <div class="cta__stage" data-cta-stage>
+        <canvas class="cta__canvas" data-cta-canvas aria-hidden="true"></canvas>
+        <p class="plaqueta cta__step" data-cta-step aria-hidden="true"></p>
+        <a class="cta__call" data-cta-call href={site.phones.fixed.href} aria-label={`Ligar para ${site.phones.fixed.label}`} tabindex="-1"></a>
+        <div class="cta__copy wrap" data-cta-copy>
+          <div class="cta__top">
+            <p class="plaqueta cta__kicker">{contato.kicker}</p>
+            <h2 id="cta-title" class="stencil cta__title" data-split="chars">{contato.title}</h2>
+          </div>
+          <div class="cta__row">
+            <p class="lead cta__text">{contato.text}</p>
+            <div class="cta__actions">
+              <a class="btn btn--amarelo btn--lg" href={site.whatsapp} target="_blank" rel="noopener">
+                <span class="roll"><span>{hero.chat}</span><span aria-hidden="true">{hero.chat}</span></span>
+                <svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </a>
+              <a class="cta__phone stencil" href={site.phones.mobile.href}><span class="sr-only">Ligar para </span>{site.phones.mobile.label}</a>
+              <a class="cta__phone stencil" href={site.phones.fixed.href}><span class="sr-only">Ligar para </span>{site.phones.fixed.label}</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -65,8 +77,5 @@ const year = new Date().getFullYear();
   <div class="foot__base wrap">
     <p class="plaqueta">© {year} {footer.legal}</p>
     <p class="plaqueta num">CNPJ {site.cnpj}</p>
-  </div>
-  <div class="foot__mark" aria-hidden="true">
-    <span class="stencil">JM</span>
   </div>
 </footer>

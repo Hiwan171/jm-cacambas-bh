@@ -265,6 +265,9 @@ export async function paintFarSide(root: THREE.Object3D, size: THREE.Vector3, re
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
+const decalCache = new Map<string, THREE.BufferGeometry>();
+const paintCache = new Map<string, HTMLCanvasElement[]>();
+
 /**
  * Paint the caçamba. `root` must sit at the world origin with no rotation when this runs;
  * the decals are returned as a group to add to that same root.
@@ -283,8 +286,13 @@ export async function paintCacamba(root: THREE.Object3D, size: THREE.Vector3, re
     map: texture(c, renderer), transparent: true, depthWrite: false, roughness: 0.82, metalness: 0.05,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   });
+  // the projections and the paint are the same for every caçamba on the page: made once, shared
+  const key = `${L.toFixed(4)}|${H.toFixed(4)}|${W.toFixed(4)}`;
+  let n = 0;
   const add = (c: HTMLCanvasElement, at: THREE.Vector3, rotY: number, box: THREE.Vector3, dir: THREE.Vector3) => {
-    const g = facing(new DecalGeometry(target, at, new THREE.Euler(0, rotY, 0), box), dir);
+    const k = `${key}|${n++}`;
+    let g = decalCache.get(k);
+    if (!g) { g = facing(new DecalGeometry(target, at, new THREE.Euler(0, rotY, 0), box), dir); decalCache.set(k, g); }
     const m = new THREE.Mesh(g, mat(c));
     m.receiveShadow = true;
     m.renderOrder = 1;
@@ -292,9 +300,153 @@ export async function paintCacamba(root: THREE.Object3D, size: THREE.Vector3, re
   };
 
   // near long side (+Z, the one the camera reads), then both ends
-  add(drawSide(L, H), new THREE.Vector3(0, 0, W * 0.38), 0, new THREE.Vector3(L, H, W * 0.5), new THREE.Vector3(0, 0, 1));
-  const end = drawEnd(W, H, 11);
-  add(end, new THREE.Vector3(L * 0.4, 0, 0), Math.PI / 2, new THREE.Vector3(W, H, L * 0.36), new THREE.Vector3(1, 0, 0));
-  add(drawEnd(W, H, 23), new THREE.Vector3(-L * 0.4, 0, 0), -Math.PI / 2, new THREE.Vector3(W, H, L * 0.36), new THREE.Vector3(-1, 0, 0));
+  const paints = paintCache.get(key) ?? [drawSide(L, H), drawEnd(W, H, 11), drawEnd(W, H, 23)];
+  paintCache.set(key, paints);
+  add(paints[0], new THREE.Vector3(0, 0, W * 0.38), 0, new THREE.Vector3(L, H, W * 0.5), new THREE.Vector3(0, 0, 1));
+  add(paints[1], new THREE.Vector3(L * 0.4, 0, 0), Math.PI / 2, new THREE.Vector3(W, H, L * 0.36), new THREE.Vector3(1, 0, 0));
+  add(paints[2], new THREE.Vector3(-L * 0.4, 0, 0), -Math.PI / 2, new THREE.Vector3(W, H, L * 0.36), new THREE.Vector3(-1, 0, 0));
   return group;
 }
+
+// ---------- the fake caçamba (Cuidado com golpes) ----------
+// A scammer's knock-off of the JM paint: a faded box, "JM" brushed crooked, "CAÇANBAS" misspelled, a phone
+// number that is not JM's sprayed in red with drips and "PAGUE NO PIX". The number can be repainted live: the
+// checker paints whatever number the visitor pasted when it is not an official channel.
+const FAKE_INK = '#141414'; // black spray on the rusty orange box
+
+function sloppy(ctx: Ctx, text: string, o: { x: number; y: number; size: number; rot: number; color: string; font?: string; drips?: number; seed?: number }) {
+  ctx.save();
+  ctx.translate(o.x * PX, o.y * PX);
+  ctx.rotate(o.rot);
+  ctx.font = o.font ?? `900 ${o.size * PX}px Impact, 'Arial Black', sans-serif`;
+  ctx.fillStyle = o.color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = o.color; ctx.shadowBlur = 9; // heavy overspray
+  ctx.fillText(text, 0, 0);
+  ctx.shadowBlur = 0;
+  // drips under the letters
+  let s = o.seed ?? 3;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const w = ctx.measureText(text).width;
+  for (let i = 0; i < (o.drips ?? 0); i++) {
+    const x = (rnd() - 0.5) * w * 0.9, len = (0.04 + rnd() * 0.16) * PX, th = 2 + rnd() * 4;
+    ctx.fillRect(x, o.size * PX * 0.36, th, len);
+    ctx.beginPath(); ctx.arc(x + th / 2, o.size * PX * 0.36 + len, th * 0.9, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Paint the fake caçamba (same rules as paintCacamba: `root` at the origin, unrotated). */
+export async function paintFake(root: THREE.Object3D, size: THREE.Vector3, renderer: THREE.WebGLRenderer) {
+  root.updateMatrixWorld(true);
+  let mesh: THREE.Mesh | null = null;
+  root.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+  const group = new THREE.Group();
+  const L = size.x, H = size.y, W = size.z;
+  // half resolution (it is re-uploaded while the number is sprayed); every layer drawn once, composed per frame
+  const half = (wm: number, hm: number) => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(wm * PX * 0.5); c.height = Math.round(hm * PX * 0.5);
+    const x = c.getContext('2d')!; x.scale(0.5, 0.5);
+    return { c, x };
+  };
+  const base = half(L, H);
+  sloppy(base.x, 'jM', { x: 0.62, y: 0.34, size: 0.3, rot: -0.12, color: '#f3f1ea', drips: 3, seed: 5 });
+  sloppy(base.x, 'CAÇANBAS', { x: 1.45, y: 0.36, size: 0.13, rot: 0.05, color: '#f3f1ea', drips: 2, seed: 9 });
+  sloppy(base.x, 'PAGUE NO PIX', { x: L - 0.85, y: 0.3, size: 0.12, rot: -0.06, color: FAKE_INK, drips: 2, seed: 13 });
+  wear(base.x, base.c.width * 2, base.c.height * 2, 17);
+  const num = half(L, H);
+  const drawNumber = (text: string) => {
+    num.x.clearRect(0, 0, L * PX, H * PX);
+    sloppy(num.x, text, { x: L / 2, y: 0.86, size: 0.27, rot: -0.035, color: FAKE_INK, drips: 7, seed: 21 });
+    wear(num.x, num.c.width * 2, num.c.height * 2, 29);
+  };
+  drawNumber('(31) 9 0000-0000');
+  const side = document.createElement('canvas');
+  side.width = base.c.width; side.height = base.c.height;
+  const ctx = side.getContext('2d')!;
+  const tmp = document.createElement('canvas');
+  tmp.width = side.width; tmp.height = side.height;
+  const tctx = tmp.getContext('2d')!;
+  const draw = (paint: number) => {
+    ctx.clearRect(0, 0, side.width, side.height);
+    ctx.drawImage(base.c, 0, 0);
+    if (paint >= 1) { ctx.drawImage(num.c, 0, 0); return; }
+    if (paint <= 0) return;
+    // the spray front, left → right, feathered
+    tctx.globalCompositeOperation = 'source-over';
+    tctx.clearRect(0, 0, tmp.width, tmp.height);
+    tctx.drawImage(num.c, 0, 0);
+    tctx.globalCompositeOperation = 'destination-in';
+    const edge = paint * tmp.width * 1.08;
+    const g = tctx.createLinearGradient(edge - 40, 0, edge + 40, 0);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    tctx.fillStyle = g; tctx.fillRect(0, 0, tmp.width, tmp.height);
+    ctx.drawImage(tmp, 0, 0);
+  };
+  draw(1);
+  const tex = texture(side, renderer);
+  if (mesh) {
+    const g = facing(new DecalGeometry(mesh, new THREE.Vector3(0, 0, W * 0.38), new THREE.Euler(0, 0, 0), new THREE.Vector3(L, H, W * 0.5)), new THREE.Vector3(0, 0, 1));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+      map: tex, transparent: true, depthWrite: false, roughness: 0.82, metalness: 0.05,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    }));
+    m.receiveShadow = true;
+    m.renderOrder = 1;
+    group.add(m);
+  }
+  return {
+    group,
+    /** Repaint the number; `paint` 0 → 1 sprays it on. */
+    setNumber(text: string, paint = 1) { drawNumber(text); draw(paint); tex.needsUpdate = true; },
+    spray(paint: number) { draw(paint); tex.needsUpdate = true; },
+  };
+}
+
+// ---------- any paint on the far side (−Z), projected as a decal (Cuidado com golpes: the official channels) ----
+// `draw` paints on a canvas covering the whole side as seen from outside (left = +X); the result follows the
+// ribs and bars, takes the light, gets overspray and wear: paint, not a label laid on top.
+export async function paintSide(root: THREE.Object3D, size: THREE.Vector3, renderer: THREE.WebGLRenderer, draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) {
+  try { await document.fonts.load('850 100px Stencil'); } catch { /* fallback face is fine */ }
+  root.updateMatrixWorld(true);
+  let mesh: THREE.Mesh | null = null;
+  root.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+  const group = new THREE.Group();
+  const L = size.x, H = size.y, W = size.z;
+  const PXS = 460;
+  const c = document.createElement('canvas');
+  c.width = Math.round(L * PXS); c.height = Math.round(H * PXS);
+  const ctx = c.getContext('2d')!;
+  draw(ctx, c.width, c.height);
+  wear(ctx, c.width, c.height, 41);
+  if (mesh) {
+    const g = facing(new DecalGeometry(mesh, new THREE.Vector3(0, 0, -W * 0.38), new THREE.Euler(0, Math.PI, 0), new THREE.Vector3(L, H, W * 0.5)), new THREE.Vector3(0, 0, -1));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+      map: texture(c, renderer), transparent: true, depthWrite: false, roughness: 0.6, metalness: 0.05,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    }));
+    m.receiveShadow = true;
+    m.renderOrder = 1;
+    group.add(m);
+  }
+  return group;
+}
+
+// ---------- a decal anywhere (the shop's sign band, Zona Hipercentral) ----------
+/** Project `canvas` onto `mesh` (world space, as it is now) from `at`, facing `dir`, over a `box` (w, h, depth). */
+export function decalOn(mesh: THREE.Mesh, at: THREE.Vector3, rot: THREE.Euler, box: THREE.Vector3, dir: THREE.Vector3, canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer, rough = 0.7) {
+  mesh.updateMatrixWorld(true);
+  const g = facing(new DecalGeometry(mesh, at, rot, box), dir, 0.3);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+    map: texture(canvas, renderer), transparent: true, depthWrite: false, roughness: rough, metalness: 0.05,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  }));
+  m.receiveShadow = true;
+  m.renderOrder = 1;
+  return m;
+}
+
+/** Wear (chips and scuffs) on any canvas. */
+export function weather(ctx: CanvasRenderingContext2D, w: number, h: number, seed: number) { wear(ctx, w, h, seed); }

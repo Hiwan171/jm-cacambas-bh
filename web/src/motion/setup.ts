@@ -10,6 +10,7 @@ import { startCarga } from './carga';
 import { startGallery } from './gallery';
 import { startHiper } from './hiper';
 import { startComunicado } from './comunicado';
+import { startFinale } from './finale';
 import { startDiferencial } from './diferencial';
 import { startCursor } from './cursor';
 import { startWater } from './water';
@@ -51,6 +52,7 @@ export function setupMotion() {
   startGallery();
   startHiper();
   startComunicado();
+  startFinale();
 
   // the fixed frame steps aside while scrolling down, returns on scroll up
   let last = 0;

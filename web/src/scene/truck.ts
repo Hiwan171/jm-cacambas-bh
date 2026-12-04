@@ -7,6 +7,11 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { paintCacamba, paintFarSide } from './paint';
 import { createLoad } from './load';
+import { createPhotos } from './photos';
+import { createShop, ZF, type Shop } from './shop';
+import { loadModel, sharedLoader } from './models';
+import { createCity, rubbleCanvas, type City } from './city';
+import { SVC } from './svc';
 
 // ---------- rig (tuned against the models) ----------
 export const RIG = {
@@ -34,6 +39,11 @@ export type SceneState = {
   q: number; // carga mode: scroll progress through the loading 0..1
   enter: number; // intro drive-in 0..1
   d: number; // Diferencial: the far side being painted 0..1 (after p = 1)
+  f: number; // finale: the gallery's photos fall in, the caçamba is delivered at your door 0..1
+  h: number; // night (Zona Hipercentral): dusk, the truck waits for 20 hr, the door comes down, delivery 0..1
+  b: number; // night: the way in, the scene being built (BUILD) 0..1
+  s: number; // hero: Serviços, after the Diferencial (SVC) 0..1
+  hour: number; minute: number; flip: number; // night: the clock and the hanging sign (set by the page)
   t: number; // seconds (idle)
   mx: number; // pointer -0.5..0.5 (lagged)
   my: number;
@@ -46,6 +56,18 @@ const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2,
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // Phases of the delivery (scroll progress)
+// Finale (mode 'final', motion/finale.ts): progress f through the last section
+export const FIN = {
+  cards: (i: number): [number, number] => [0.04 + i * 0.045, 0.17 + i * 0.045], // each photo's fall (after the veil)
+  crane: [0.36, 0.52] as [number, number], // top-down → over the loaded truck
+  deliver: [0.52, 0.84] as [number, number], // p 0 → P_DELIVERED
+  close: [0.8, 0.95] as [number, number], // in front of the caçamba's painted side
+};
+const P_DELIVERED = 0.76; // the truck has left (PHASE.drive ends)
+
+import { NIGHT, BUILD } from './night';
+export { NIGHT };
+
 export const PHASE = {
   legsDown: [0.04, 0.14],
   swing: [0.14, 0.5],
@@ -71,10 +93,15 @@ function centered(src: THREE.Object3D, s: number) {
   return g;
 }
 
-export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile: boolean; base: string; mode?: 'hero' | 'carga'; far?: { phone: string; titles: string[] } }) {
+// hand the main thread back between the heavy steps of building a scene (parse, paint, decals)
+const breathe = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 250 }) : setTimeout(r, 16)));
+
+export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile: boolean; base: string; mode?: 'hero' | 'carga' | 'final' | 'night'; far?: { phone: string; titles: string[] } }) {
   const carga = opts.mode === 'carga';
+  const fin = opts.mode === 'final';
+  const night = opts.mode === 'night';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, opts.mobile || opts.mode === 'carga' ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, night ? 1.25 : opts.mobile || carga || fin ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -93,7 +120,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   const sun = new THREE.DirectionalLight(0xfff6ea, 2.6);
   sun.position.set(-8, 16, 10);
   sun.castShadow = true;
-  const shadowRes = opts.mobile ? 1024 : opts.mode === 'carga' ? 1536 : 2048;
+  const shadowRes = opts.mobile || night ? 1024 : carga || fin ? 1536 : 2048;
   sun.shadow.mapSize.set(shadowRes, shadowRes);
   sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
   sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
@@ -103,7 +130,8 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   const sunTarget = new THREE.Object3D();
   scene.add(sun, sunTarget);
   sun.target = sunTarget;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8780, 0.6));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a8780, 0.6);
+  scene.add(hemi);
 
   // ground: only receives the shadow; the page color shows through
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.ShadowMaterial({ color: 0x141517, opacity: 0.32 }));
@@ -112,10 +140,11 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   scene.add(ground);
 
   // ---------- load parts ----------
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
+  // parsed once for the whole page (scene/models.ts), each scene its own clone
+  const loader = sharedLoader();
   const names = ['body', 'arms', 'leg', 'wheel', 'dual', 'cacamba'] as const;
-  const loaded = await Promise.all(names.map((n) => loader.loadAsync(`${opts.base}models/${n}.glb`)));
+  const loaded = await Promise.all(names.map((n) => loadModel(`${opts.base}models/${n}.glb`)));
+  await breathe();
   const parts = Object.fromEntries(names.map((n, i) => [n, loaded[i].scene])) as Record<(typeof names)[number], THREE.Group>;
   for (const g of Object.values(parts)) {
     g.traverse((o) => {
@@ -218,6 +247,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   portal.renderOrder = 2;
   cacRoot.add(portal);
   cacRoot.add(await paintCacamba(cacRoot, cSize, renderer)); // JM fleet paint, projected while at the origin
+  await breathe();
   // the plain far side, painted live during the Diferencial (also projected while at the origin)
   const far = opts.far && !carga ? await paintFarSide(cacRoot, cSize, renderer, opts.far) : null;
   if (far) cacRoot.add(far.group);
@@ -271,7 +301,38 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   let swingVel = 0;
   let swingAng = 0;
 
-  const state: SceneState = { p: 0, q: 0, enter: 1, d: 0, t: 0, mx: 0, my: 0 };
+  const state: SceneState = { p: 0, q: 0, enter: 1, d: 0, f: 0, h: 0, b: 1, s: 0, hour: 19.5, minute: 30, flip: 0, t: 0, mx: 0, my: 0 };
+  const photos = fin ? createPhotos(scene, cacRoot, cSize, renderer) : null;
+  if (fin) portal.visible = false;
+  // ---- night: the shop, the street, the truck's headlights and hazard lights
+  const shop: Shop | null = night ? await createShop(scene, renderer, loader, opts.base, breathe) : null;
+  const heads: THREE.SpotLight[] = [], hazards: THREE.Mesh[] = [];
+  if (night) {
+    ground.visible = false; // the street receives the shadows
+    sun.castShadow = false; // at night only the street lamp casts shadows (one shadow pass, not two)
+    portal.visible = false;
+    // one beam for both headlights (every light costs on every lit surface)
+    const l = new THREE.SpotLight(0xfff1d8, 0, 28, 0.55, 0.55, 1.3);
+    l.position.set(U(0.01), 1.2, 0);
+    l.target.position.set(U(0.01) - 14, 0, 0);
+    truck.add(l, l.target);
+    heads.push(l);
+    for (const side of [1, -1]) {
+      const hz = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), new THREE.MeshBasicMaterial({ color: 0x402008, toneMapped: false }));
+      hz.position.set(U(0.995), 1.05, side * halfTrue * 0.97);
+      truck.add(hz);
+      hazards.push(hz);
+    }
+  }
+  let doorWas = 0;
+  let shadowWide = false;
+  // finale: at the handoff only the photos are there: a veil of the page's own concreto (unlit, untoned: the
+  // exact DOM color) just behind them hides the scene; it clears while they fall, uncovering the truck below
+  const veil = fin ? new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#d9d8d3'), toneMapped: false, transparent: true, depthWrite: false, depthTest: true }),
+  ) : null;
+  if (veil) { veil.renderOrder = 10; veil.frustumCulled = false; scene.add(veil); } // last: over the ground's shadow and the box's dashes too
 
   // ---------- carga mode: the truck collects the three accepted materials ----------
   // stops along the street (truck x), the waves of material, and the camera for each stop
@@ -417,6 +478,113 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     void c; void off3;
   }
 
+  // ---------- Finale camera ----------
+  // 1. straight down onto the empty caçamba on the parked truck (the gallery's photos start on the screen
+  //    plane above it and fall in); 2. a crane move down to a high 3/4 over the loaded truck; 3. it follows the
+  //    delivery to the parking box at your door; 4. it comes round in front of the caçamba's painted side,
+  //    with room above it for the title and below it for the contacts.
+  const UP = new THREE.Vector3(0, 1, 0);
+  const camUp = new THREE.Vector3(0, 1, 0);
+  const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), upTop = new THREE.Vector3();
+  const FIN_DEPTH = () => (opts.mobile ? 7 : 6); // the photos' start depth in front of the top camera (m)
+  function topPose(pos: THREE.Vector3, look: THREE.Vector3, up: THREE.Vector3) {
+    const cx = carryX; // the caçamba on the bed (the truck stands at x = 0)
+    const rim = restOnBedY + cSize.y / 2;
+    // desktop: the caçamba's length across the screen; phones: down the screen (cab on top)
+    const d = opts.mobile ? 21 : 18;
+    look.set(cx, rim, 0);
+    pos.set(cx, rim + d, 0.0001);
+    if (opts.mobile) up.set(-1, 0, 0); else up.set(0, 0, -1);
+  }
+  function cameraFinal(f: number) {
+    const m = opts.mobile;
+    const fit = m ? Math.max(1, 0.62 / aspect) : Math.max(1, 1.6 / aspect);
+    const crane = inOut(range(f, FIN.crane[0], FIN.crane[1]));
+    const dl = smooth(range(f, FIN.deliver[0], FIN.deliver[1] - 0.06));
+    const close = inOut(range(f, FIN.close[0], FIN.close[1]));
+    // 2 → 3: over the loaded truck, then on the delivery
+    const lookA = tmpA.set(carryX + (m ? 0.6 : 1.2), m ? 2.4 : 2.0, 0);
+    const offA = tmpB.set(m ? -5 : -6.5, m ? 9.5 : 7.2, m ? 15 : 13).multiplyScalar(fit);
+    const lookB = new THREE.Vector3(landed.x - (m ? 0.6 : 1.8), 1.1, 0);
+    const offB = new THREE.Vector3(m ? 5 : 3.5, m ? 5.4 : 4.2, m ? 17 : 15).multiplyScalar(fit);
+    camLook.copy(lookA).lerp(lookB, dl);
+    camPos.copy(offA).lerp(offB, dl).add(camLook);
+    // 4: square in front of the near (+Z) side, the painted number in the middle
+    if (close > 0) {
+      const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      // desktop: the side ~44% of the width; phones: ~78% of the width, a little under the middle (title above,
+      // the contacts below)
+      const half = m ? (cSize.x / 2) / 0.78 / aspect : Math.max((cSize.x / 2) / 0.44 / aspect, cSize.y / 0.52);
+      const dist = cSize.z / 2 + half / tanH;
+      const cl = new THREE.Vector3(landed.x, cSize.y * (m ? 0.66 : 0.62), 0);
+      const cp = new THREE.Vector3(landed.x - (m ? 0.2 : 0.6), cSize.y * (m ? 1.05 : 1.15), dist);
+      camLook.lerp(cl, close);
+      camPos.lerp(cp, close);
+    }
+    camUp.copy(UP);
+    // 1 → 2: from straight above, a crane move down
+    if (crane < 1) {
+      const pos = new THREE.Vector3(), look = new THREE.Vector3();
+      topPose(pos, look, upTop);
+      camPos.lerpVectors(pos, camPos, crane);
+      camLook.lerpVectors(look, camLook, crane);
+      camUp.lerpVectors(upTop, UP, smooth(crane)).normalize();
+    }
+  }
+
+  // ---------- Night camera ----------
+  // A the street (the shop, the truck arriving) → B on the clock and the sign while it waits → C the door coming
+  // down → D the delivery → E square in front of the shop (the rule: the notice, the clock, the padlock)
+  // E1: the whole shop front, its painted name; E2 (final, still): in to the door, the clock beside it
+  // Both are fitted into the free part of the screen (frame, fractions of the canvas: measured by the page from
+  // its head, its notice card and its bottom bar), so at any size the shop has its room and the text its own.
+  let frame = { l: 0.05, t: 0.1, r: 0.95, b: 0.9 };
+  const fitInto = (x0: number, x1: number, y0: number, y1: number, look: THREE.Vector3, pos: THREE.Vector3, lift: number) => {
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * aspect;
+    const fw = Math.max(0.2, frame.r - frame.l), fh = Math.max(0.2, frame.b - frame.t);
+    const d = Math.max((x1 - x0) / (fw * 2 * tanH), (y1 - y0) / (fh * 2 * tanV));
+    const ux = (frame.l + frame.r) / 2 - 0.5, uy = 0.5 - (frame.t + frame.b) / 2; // the frame's centre off the view's
+    look.set((x0 + x1) / 2 - ux * 2 * d * tanH, (y0 + y1) / 2 - uy * 2 * d * tanV, ZF);
+    pos.set(look.x, look.y + lift, ZF + d);
+  };
+  const nightFront = (look: THREE.Vector3, pos: THREE.Vector3) => {
+    const s0 = shop!;
+    fitInto(s0.bounds.left - 0.2, s0.bounds.right + 0.2, 0.05, s0.bounds.top + 0.3, look, pos, 0.15);
+  };
+  const nightFinal = (look: THREE.Vector3, pos: THREE.Vector3) => {
+    const s0 = shop!;
+    // the clock (whole) to the door's right jamb; the sill (and the padlock under it) to the box
+    // phones (the width decides there): the sign band too, so the head never sits on the painted name
+    const top = opts.mobile ? s0.bounds.top + 0.15 : s0.open.top + 0.75; // desktop: the door's box whole
+    fitInto(s0.clock.x - 0.62, s0.open.cx + s0.open.w / 2 + 0.22, s0.open.bottom - 0.3, top, look, pos, 0.1);
+  };
+  function cameraNight(h: number, bld: number) {
+    const s0 = shop!;
+    const m = opts.mobile;
+    const fit = m ? Math.max(1, 0.62 / aspect) : Math.max(1, 1.6 / aspect);
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    // the way in: high over the block like over a scale model (the street being laid, the buildings rising), then
+    // down to the street as it is done
+    const look0 = V(1, 1.4, -3), off0 = V(m ? -5 : -7, m ? 24 : 19, m ? 30 : 23).multiplyScalar(fit);
+    const cr = inOut(range(bld, BUILD.crane[0], BUILD.crane[1]));
+    const lookA = V(0.8, 2.1, -2.0).lerp(look0, 1 - cr), offA = V(-8, 3.4, 16.5).multiplyScalar(fit).lerp(off0, 1 - cr);
+    // over the truck's roof: the clock and the sign high, the truck waiting under them
+    const lookB = V((s0.clock.x + s0.sign.x) / 2, s0.clock.y - 0.6, ZF + 0.4), offB = V(-1.2, 3.6, m ? 14 : 12.5).multiplyScalar(fit);
+    const lookC = V(s0.open.cx, 2.0, ZF + 0.6), offC = V(-2.8, 1.8, 11.5).multiplyScalar(fit);
+    // phones: aim at the caçamba coming down (the crane above it), not between it and the cab
+    const lookD = V(landed.x - (m ? 0.9 : 2.4), m ? 1.7 : 1.3, -0.4), offD = V(m ? -4.2 : -4.8, m ? 4.6 : 4.2, m ? 16.5 : 14.5).multiplyScalar(fit);
+    const look1 = V(0, 0, 0), pos1 = V(0, 0, 0), look2 = V(0, 0, 0), pos2 = V(0, 0, 0);
+    nightFront(look1, pos1);
+    nightFinal(look2, pos2);
+    const a = smooth(range(h, NIGHT.camB[0], NIGHT.camB[1])), b = smooth(range(h, NIGHT.camC[0], NIGHT.camC[1])), c = smooth(range(h, NIGHT.camD[0], NIGHT.camD[1]));
+    const e1 = inOut(range(h, NIGHT.rule[0] - 0.02, NIGHT.rule[0] + 0.05)), e2 = inOut(range(h, NIGHT.rule[0] + 0.065, NIGHT.rule[1]));
+    camLook.copy(lookA).lerp(lookB, a).lerp(lookC, b).lerp(lookD, c);
+    const off = offA.clone().lerp(offB, a).lerp(offC, b).lerp(offD, c);
+    camPos.copy(camLook).add(off);
+    camLook.lerp(look1, e1).lerp(look2, e2);
+    camPos.lerp(pos1, e1).lerp(pos2, e2);
+  }
+
   // ---------- Diferencial: the far side is painted, then the camera steps back ----------
   // d windows: the phone number, then each title; the camera breathes a little while parked and pulls
   // back to a rear 3/4 at the end, to show the freshly painted side on the whole caçamba
@@ -454,6 +622,193 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     });
     const tl = pt(0, 0), br = pt(L, H);
     return { items, top: Math.min(tl.y, br.y), bottom: Math.max(tl.y, br.y), left: Math.min(tl.x, br.x), right: Math.max(tl.x, br.x), win: dWin };
+  }
+
+  // ---------- Serviços (hero mode with the Diferencial, s > 0): the same caçamba through the three services ----------
+  let city: City | null = null, cityLoading: Promise<void> | null = null;
+  let fillMesh: THREE.Mesh | null = null, bits: THREE.InstancedMesh | null = null;
+  const sv = { roll: 0, fill: 0, tip: 0, days: 0, camShift: 0, out: 0 };
+  const svcOn = () => !!far && !!city && state.s > 0.0001;
+  /** Build the scale model (lazily, once the hero is up): the city, the rubble in the caçamba, the falling bits. */
+  function loadServices() {
+    if (!far || cityLoading) return cityLoading;
+    cityLoading = (async () => {
+      const c = await createCity(scene, renderer, { landedX: landed.x, cX: cSize.x, cY: cSize.y, cZ: cSize.z, mobile: opts.mobile }, breathe);
+      // the rubble inside the caçamba: a lumpy-topped block that grows with the days
+      const rt = new THREE.CanvasTexture(rubbleCanvas('mix', 5)); rt.colorSpace = THREE.SRGBColorSpace; rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(2, 1);
+      const g = new THREE.BoxGeometry(cSize.x * 0.82, 1, cSize.z * 0.78, 14, 1, 7);
+      const pos = g.attributes.position as THREE.BufferAttribute;
+      let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0.49) pos.setY(i, 0.5 + r() * 0.22);
+      g.computeVertexNormals();
+      fillMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: rt, roughness: 1, flatShading: true }));
+      fillMesh.castShadow = fillMesh.receiveShadow = true;
+      fillMesh.visible = false;
+      // the bits coming down the chute (and out when it is tipped)
+      bits = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.13, 0), new THREE.MeshStandardMaterial({ map: rt, roughness: 1, flatShading: true }), 22);
+      bits.castShadow = true; bits.frustumCulled = false; bits.visible = false;
+      // compiled and uploaded while still off the scene (the page's frames never draw it half-ready): every part
+      // on (compile only sees visible objects), the shaders in parallel against this scene's lights, then the
+      // textures one at a time, the main thread handed back between them; then it joins the scene, hidden
+      const probe = new THREE.Group();
+      probe.add(c.group, fillMesh, bits);
+      c.set({ offset: c.O.house, roadL: -999, roadR: 999, house: 1, yard: 1, pile: 1 });
+      fillMesh.visible = true; bits.visible = true;
+      try { await renderer.compileAsync(probe, camera, scene); } catch { /* compiled on first render */ }
+      const texs = new Set<THREE.Texture>();
+      probe.traverse((o) => {
+        const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const m of Array.isArray(mm) ? mm : mm ? [mm] : []) {
+          const sm = m as THREE.MeshStandardMaterial;
+          for (const t of [sm.map, sm.bumpMap, sm.emissiveMap]) if (t) texs.add(t);
+        }
+      });
+      for (const t of texs) { renderer.initTexture(t); await breathe(); }
+      c.set({ offset: c.O.start, roadL: 0, roadR: 0, house: 0, yard: 0, pile: 0 });
+      fillMesh.visible = false; bits.visible = false;
+      scene.add(c.group, bits);
+      cacRoot.add(fillMesh);
+      city = c;
+    })();
+    return cityLoading;
+  }
+
+  // the timeline: the rig's p (backwards = picking it up), the world going by, the days, the tipping
+  function svcStep(s: number) {
+    const c = city!;
+    const R = (w: [number, number]) => range(s, w[0], w[1]);
+    const PD = P_DELIVERED, LOW = 0.04, DROP = PHASE.swing[1] + 0.004;
+    const dumpSet = SVC.dump[0] + (SVC.dump[1] - SVC.dump[0]) * 0.55;
+    let p = PD;
+    if (s < SVC.pick1[1]) p = lerp(PD, LOW, R(SVC.pick1));
+    else if (s < SVC.deliver1[0]) p = LOW;
+    else if (s < SVC.deliver1[1]) p = lerp(LOW, PD, R(SVC.deliver1));
+    else if (s < SVC.pick2[0]) p = PD;
+    else if (s < SVC.pick2[1]) p = lerp(PD, LOW, R(SVC.pick2));
+    else if (s < SVC.dump[0]) p = LOW;
+    else if (s < SVC.repick[0]) p = lerp(LOW, DROP, range(s, SVC.dump[0], dumpSet));
+    const reLift = SVC.repick[0] + (SVC.repick[1] - SVC.repick[0]) * 0.35; // stood back up, then hoisted
+    if (s >= SVC.repick[0]) p = lerp(DROP, LOW, range(s, reLift, SVC.repick[1]));
+    state.p = p;
+    sv.tip = smooth(range(s, dumpSet, SVC.dump[1])) * (1 - smooth(range(s, SVC.repick[0], reLift)));
+    const emptied = smooth(range(s, dumpSet + (SVC.dump[1] - dumpSet) * 0.2, SVC.dump[1]));
+    sv.out = s < SVC.dump[1] ? sv.tip : 0;
+    // the world goes by (the truck stays where its rig is computed); leaving, the camera stays with the yard
+    const d1 = inOut(R(SVC.drive1)), d2 = inOut(R(SVC.drive2)), dl = inOut(R(SVC.leave));
+    const LEAVE = 42;
+    const off = lerp(lerp(c.O.start, c.O.house, d1), c.O.yard, d2) + LEAVE * dl;
+    sv.roll = off - c.O.start;
+    sv.camShift = LEAVE * dl;
+    // the street spreads out from under the truck both ways (near at a pace you can follow, then to its ends);
+    // leaving, it is rolled up from the right behind the truck
+    const g1 = inOut(range(s, SVC.pick1[1] - 0.05, SVC.drive1[0] + 0.07)), g2 = inOut(range(s, SVC.drive1[0] + 0.05, SVC.drive1[1]));
+    const mid = landed.x * 0.45, half = 15 * g1 + 75 * g2;
+    const ru = inOut(R(SVC.sink));
+    const roadL = mid - half, roadR = lerp(mid + half, -140, ru);
+    const span1 = SVC.drive1[1] - SVC.drive1[0], span2 = SVC.drive2[1] - SVC.drive2[0];
+    const house = smooth(range(s, SVC.drive1[0] + span1 * 0.15, SVC.drive1[0] + span1 * 0.85));
+    const yard = smooth(range(s, SVC.drive2[0] + span2 * 0.2, SVC.drive2[0] + span2 * 0.9));
+    const sink = inOut(range(s, SVC.sink[0] + 0.01, SVC.sink[1]));
+    sv.days = R(SVC.days);
+    sv.fill = smooth(sv.days) * (1 - emptied);
+    c.set({ offset: off, roadL, roadR, house, yard, sink, pile: smooth(range(s, dumpSet + (SVC.dump[1] - dumpSet) * 0.25, SVC.dump[1])) });
+  }
+
+  // after the rig: the truck away while the days go by, the wheels rolling with the world, the rubble, the tip
+  const tipPivot = new THREE.Vector3(), tipRel = new THREE.Vector3(), bitM = new THREE.Matrix4(), bitQ = new THREE.Quaternion(), bitP = new THREE.Vector3(), bitS = new THREE.Vector3();
+  function svcAfter(s: number) {
+    const c = city!;
+    truck.visible = !(s > SVC.deliver1[1] - 0.002 && s < SVC.pick2[0] + 0.002);
+    for (const w of wheels) w.rotation.z = (truck.position.x - sv.roll) / rWheel;
+    vaga.visible = false;
+    if (sv.tip > 0) {
+      // tipped over its far bottom edge: the near end comes up, the rubble pours out that way
+      const a = -sv.tip * 0.95;
+      tipPivot.set(landed.x + cSize.x / 2, 0, 0);
+      tipRel.set(-cSize.x / 2, cSize.y / 2, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), a);
+      cacRoot.position.copy(tipPivot).add(tipRel);
+      cacRoot.rotation.set(0, 0, a);
+      chains.visible = false;
+    }
+    if (fillMesh) {
+      const H = cSize.y * 0.8 * sv.fill;
+      fillMesh.visible = sv.fill > 0.01;
+      fillMesh.scale.y = Math.max(0.001, H);
+      fillMesh.position.set(cSize.x * 0.3 * smooth(range(sv.tip, 0.15, 0.8)), -cSize.y / 2 + 0.1 + H / 2, 0);
+    }
+    if (bits) {
+      // days: down the chute into the caçamba, in waves; tipping: out over the far end onto the pile
+      const days = sv.days > 0 && sv.days < 1, out = sv.out > 0.1 && sv.out < 0.98;
+      bits.visible = days || out;
+      if (bits.visible) {
+        const n = bits.count;
+        const from = new THREE.Vector3(), to = new THREE.Vector3();
+        for (let i = 0; i < n; i++) {
+          const ph = (i / n + (days ? sv.days * 9 : sv.out * 3)) % 1;
+          if (days) {
+            from.copy(c.chuteEnd).add(c.group.position);
+            to.set(landed.x + (Math.sin(i * 3.1) * 0.5) * cSize.x * 0.6, cSize.y * (0.15 + 0.7 * sv.fill), Math.cos(i * 2.3) * cSize.z * 0.25);
+          } else {
+            from.set(landed.x + cSize.x * 0.45, cSize.y * 0.6, Math.cos(i * 2.3) * cSize.z * 0.3);
+            to.set(landed.x + cSize.x / 2 + 1.2 + Math.sin(i * 3.1) * 0.6, 0.2 + 0.5 * smooth(range(sv.out, 0.25, 1)), Math.cos(i * 1.7) * 0.8);
+          }
+          bitP.lerpVectors(from, to, ph);
+          bitP.y += Math.sin(ph * Math.PI) * (days ? 0.15 : 0.5) - ph * ph * 0.2;
+          bitQ.setFromAxisAngle(new THREE.Vector3(Math.sin(i), 1, Math.cos(i)).normalize(), ph * 6 + i);
+          const sc = ph > 0.02 && ph < 0.98 ? 0.7 + (i % 3) * 0.25 : 0.0001;
+          bitS.setScalar(sc);
+          bits.setMatrixAt(i, bitM.compose(bitP, bitQ, bitS));
+        }
+        bits.instanceMatrix.needsUpdate = true;
+      }
+    }
+  }
+
+  // the camera through the services: keyframes (look, offset from it), eased from one to the next; the page's
+  // text is on the left (desktop) / at the bottom (phones): the frame is panned so the action is beside it
+  const dPos = new THREE.Vector3(), dLook = new THREE.Vector3();
+  function cameraSvc(s: number) {
+    const m = opts.mobile;
+    const fit = m ? Math.max(1, 0.62 / aspect) * 1.2 : Math.max(1, 1.6 / aspect);
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const L = landed.x;
+    const K = (at: number, look: THREE.Vector3, off: THREE.Vector3) => ({ at, look, pos: look.clone().add(off.multiplyScalar(fit)) });
+    // where the Diferencial left the camera
+    cameraFor(1); diferencial(1);
+    dPos.copy(camPos); dLook.copy(camLook);
+    const keys = [
+      { at: 0, look: dLook.clone(), pos: dPos.clone() },
+      K(SVC.pick1[0] + 0.05, V(L * 0.45, 1.5, 0), V(-6.5, 6, 17)),
+      K(SVC.pick1[1], V(L * 0.3, 1.6, 0), V(-7, 8, 18)),
+      K((SVC.drive1[0] + SVC.drive1[1]) / 2, V(-3, 0.6, -2.5), V(-8, 21, 24)),
+      K(SVC.deliver1[0], V(L - 1.2, 1.9, -2.4), V(-7, 7.5, 18)),
+      K(SVC.deliver1[1], V(L - 0.6, 2.1, -2.6), V(-6, 8, 17)),
+      K(SVC.days[0] + 0.05, V(L, 2.6, -2.8), V(-9, 9.5, 15)),
+      K(SVC.days[1] - 0.02, V(L, 2.6, -2.8), V(8, 9.5, 16)),
+      K(SVC.pick2[0] + 0.03, V(L * 0.5, 1.7, -1.2), V(-7, 7.5, 18)),
+      K(SVC.pick2[1], V(L * 0.3, 1.6, -0.6), V(-7, 8, 18)),
+      K((SVC.drive2[0] + SVC.drive2[1]) / 2, V(-4, 0.6, -3.5), V(-8, 21, 24)),
+      K(SVC.dump[0] + 0.02, V(L + 1.5, 1.1, -3.2), V(-6, 12, 21)),
+      K(SVC.repick[1], V(L + 1.2, 1.1, -3.4), V(-5.5, 12.5, 21)),
+      K(1, V(L + 0.5, 0.4, -2.5), V(-4, 15, 22)),
+    ];
+    let i = 0;
+    while (i < keys.length - 2 && s > keys[i + 1].at) i++;
+    const a = keys[i], b = keys[i + 1];
+    const k = inOut(range(s, a.at, b.at));
+    camLook.lerpVectors(a.look, b.look, k);
+    camPos.lerpVectors(a.pos, b.pos, k);
+    camLook.x += sv.camShift; camPos.x += sv.camShift; // leaving: the camera stays with the yard, the truck goes
+    // pan: the action beside the text
+    const pan = smooth(range(s, 0.02, 0.12)) * (1 - smooth(range(s, SVC.statement[0], 1)) * 0.5);
+    if (pan > 0) {
+      const dir = camLook.clone().sub(camPos), dist = dir.length();
+      dir.normalize();
+      const right = dir.clone().cross(UP).normalize(), up = right.clone().cross(dir).normalize();
+      const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const shift = m ? up.multiplyScalar(-2 * dist * tanV * 0.14 * pan) : right.multiplyScalar(-2 * dist * tanV * aspect * 0.15 * pan);
+      camPos.add(shift); camLook.add(shift);
+    }
   }
 
   function update() {
@@ -525,21 +880,32 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     vaga.visible = p < PHASE.swing[1] + 0.02;
 
     // --- camera (+ pointer breathing)
-    cameraFor(p);
-    const breathe = 1 - range(p, PHASE.push[0], PHASE.push[0] + 0.1);
+    const svcCam = svcOn();
+    if (fin) cameraFinal(state.f); else if (night) cameraNight(state.h, state.b); else if (svcCam) cameraSvc(state.s); else cameraFor(p);
+    // finale: still while the photos start where the DOM's were, breathing once the crane move is under way;
+    // night: still once square in front of the shop (the notice and the padlock are laid over it)
+    const breathe = svcCam ? 0.35 * smooth(range(state.s, 0, 0.08)) : fin ? range(state.f, FIN.crane[0], FIN.crane[1]) : night ? 1 - range(state.h, NIGHT.rule[0], NIGHT.rule[1] - 0.04) : 1 - range(p, PHASE.push[0], PHASE.push[0] + 0.1);
     camPos.x += (mx * 1.6 + Math.sin(t * 0.25) * 0.25) * breathe;
     camPos.y += (-my * 0.8 + Math.sin(t * 0.33) * 0.1) * breathe;
-    if (far) diferencial(state.d);
+    if (far && !svcCam) diferencial(state.d);
     camera.position.copy(camPos);
+    camera.up.copy(fin ? camUp : UP);
     camera.lookAt(camLook);
-    const dive = far ? 0 : range(p, PHASE.push[0], 1);
+    const dive = far || fin || night ? 0 : range(p, PHASE.push[0], 1);
     camera.near = lerp(0.5, 0.03, dive);
     camera.updateProjectionMatrix();
-    const po = far ? 0 : smooth(range(p, 0.962, 0.978)); // only once the side fills the frame: a color wash, not a shape
+    const po = far || fin || night ? 0 : smooth(range(p, 0.962, 0.978)); // only once the side fills the frame: a color wash, not a shape
     (portal.material as THREE.MeshBasicMaterial).opacity = po;
     portal.visible = po > 0.001;
     sunTarget.position.set(camLook.x, 0, 0);
     sun.position.set(camLook.x - 8, 16, lerp(10, -10, orbit)); // the light comes round with the camera
+    if (svcCam) {
+      // the days at the house: the sun goes round (a little dimmer at the low end of each turn)
+      const a = sv.days * SVC.days_n * Math.PI * 2;
+      const on = sv.days > 0 && sv.days < 1 ? 1 : 0;
+      sun.position.set(camLook.x + lerp(-8, Math.cos(a) * 13, on), lerp(16, 11 + Math.sin(a) * 5, on), lerp(10, Math.sin(a) * 12 + 2, on));
+      sun.intensity = lerp(2.6, 2.6 * (0.6 + 0.4 * Math.max(0, Math.sin(a))), on);
+    } else sun.intensity = 2.6;
   }
 
   function resize(w: number, h: number) {
@@ -553,7 +919,59 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   }
 
   function render() {
+    if (night && shop) {
+      const h = state.h;
+      state.enter = smooth(range(state.b, BUILD.truck[0], BUILD.truck[1])); // on the street being laid
+      state.p = P_DELIVERED * range(h, NIGHT.deliver[0], NIGHT.deliver[1]);
+      const k = smooth(range(h, NIGHT.dusk[0], NIGHT.dusk[1]));
+      sun.intensity = lerp(2.6, 0.5, k); // moonlight
+      sun.color.setRGB(lerp(1, 0.55, k), lerp(0.965, 0.66, k), lerp(0.92, 1, k));
+      hemi.intensity = lerp(0.6, 0.38, k);
+      hemi.color.setRGB(lerp(1, 0.45, k), lerp(1, 0.52, k), lerp(1, 0.75, k));
+      scene.environmentIntensity = lerp(0.45, 0.16, k);
+      heads.forEach((l) => { l.intensity = k * 130; });
+      // hazard lights: blinking while it waits and delivers (stopped)
+      const stopped = state.enter > 0.995 && state.p < PHASE.drive[0];
+      const on = stopped && Math.sin(state.t * 7.5) > 0;
+      hazards.forEach((m) => (m.material as THREE.MeshBasicMaterial).color.setRGB(on ? 1 : 0.25, on ? 0.55 : 0.12, on ? 0.12 : 0.03));
+      const door = smooth(range(h, NIGHT.close[0], NIGHT.close[1] - 0.035));
+      const jolt = door >= 1 && doorWas < 1 ? 1 : 0;
+      doorWas = door;
+      shop.set({
+        door, night: k, inside: k * (1 - smooth(range(h, NIGHT.close[0] + 0.03, NIGHT.close[1]))),
+        flip: state.flip, hour: state.hour, minute: state.minute, t: state.t, jolt, build: state.b,
+      });
+    }
+    if (fin) {
+      state.p = P_DELIVERED * range(state.f, FIN.deliver[0], FIN.deliver[1]);
+      state.enter = 1;
+    }
+    const svcNow = svcOn();
+    if (svcNow) svcStep(state.s);
+    else if (far && city) { city.set({ offset: city.O.start, roadL: 0, roadR: 0, house: 0, yard: 0, pile: 0 }); truck.visible = true; if (fillMesh) fillMesh.visible = false; if (bits) bits.visible = false; cacRoot.rotation.set(0, 0, 0); }
+    if (svcNow !== shadowWide) {
+      // the scale model is wide: a wider sun shadow while it is on
+      shadowWide = svcNow;
+      const e = svcNow ? 26 : 14;
+      sun.shadow.camera.left = -e; sun.shadow.camera.right = e; sun.shadow.camera.top = svcNow ? 20 : 10; sun.shadow.camera.bottom = svcNow ? -20 : -10;
+      sun.shadow.camera.updateProjectionMatrix();
+    }
     if (carga) updateCarga(); else update();
+    if (svcNow) svcAfter(state.s);
+    if (night && state.b < BUILD.walk[1]) vaga.visible = false; // the bay is painted once the sidewalk is laid
+    if (photos) photos.update(photos.wins.map(([a, b]) => range(state.f, a, b)));
+    if (veil) {
+      const o = 1 - smooth(range(state.f, 0.004, 0.04)); // gone before the first photo goes behind it
+      veil.visible = o > 0.002;
+      if (veil.visible) {
+        const d = FIN_DEPTH() + 0.6; // just behind the photos' start plane
+        const hh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.2;
+        veil.position.copy(camera.position).addScaledVector(camera.getWorldDirection(tmpA), d);
+        veil.quaternion.copy(camera.quaternion);
+        veil.scale.set(hh * aspect, hh, 1);
+        (veil.material as THREE.MeshBasicMaterial).opacity = o;
+      }
+    }
     renderer.render(scene, camera);
   }
 
@@ -589,7 +1007,84 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     });
   }
 
-  return { state, render, resize, project, cacambaRect, farLayout, dispose, landed, cSize };
+  /** Finale handoff: put the camera in its top pose and build the photo cards from the DOM's. */
+  function finHandoff(sources: Parameters<NonNullable<typeof photos>['build']>[0], w: number, h: number) {
+    if (!photos) return;
+    topPose(camPos, camLook, camUp);
+    camera.position.copy(camPos);
+    camera.up.copy(camUp);
+    camera.lookAt(camLook);
+    camera.updateMatrixWorld(true);
+    photos.build(sources, camera, FIN_DEPTH(), w, h);
+    photos.wins.splice(0, photos.wins.length, ...sources.map((_, i) => FIN.cards(i)));
+    // compile the lit cards' shaders (and their shadow pass) now, not on the first frame of the fall: one
+    // throwaway render, overwritten by the real one in the same frame
+    photos.update(sources.map(() => 0));
+    photos.useLit(true);
+    renderer.render(scene, camera);
+    photos.useLit(false);
+  }
+  /** The near side's painted number on the screen (finale: the call target over it). */
+  function sideNumberRect(w: number, h: number) {
+    const c = cacRoot.position, H = cSize.y, Z = cSize.z / 2;
+    const a = project(c.x - 1.2, c.y + H / 2 - 0.72, Z, w, h), b = project(c.x + 1.2, c.y + H / 2 - 1.08, Z, w, h);
+    return { left: Math.min(a.x, b.x), right: Math.max(a.x, b.x), top: Math.min(a.y, b.y), bottom: Math.max(a.y, b.y) };
+  }
+
+  /**
+   * Finale: compile every shader (the truck's and both of the photo cards' materials, with a stand-in card) in
+   * parallel, then one throwaway render to upload the textures and build the shadow pass, all before the
+   * handoff (the section is still clipped away), so the first frame of the scene does not stall the page.
+   */
+  async function warm() {
+    if (night) {
+      // compile the night's shaders in parallel and upload its textures, before the section shows
+      camera.position.set(0, 3, 16); camera.lookAt(0, 2, -3); camera.updateMatrixWorld(true);
+      shop?.set({ door: 0.5, inside: 1, night: 1, flip: 0, hour: 19.5, minute: 30, t: 0, jolt: 0, build: 1 });
+      try { await renderer.compileAsync(scene, camera); } catch { /* compiled on the first render */ }
+      await breathe();
+      renderer.render(scene, camera);
+      return;
+    }
+    if (!fin) return;
+    const c = document.createElement('canvas'); c.width = c.height = 4;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const lit = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color(0xffffff), color: new THREE.Color(0x000000), roughness: 0.62, metalness: 0, side: THREE.DoubleSide, toneMapped: false, envMapIntensity: 0 });
+    const flat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false });
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lit), b = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flat);
+    a.castShadow = b.castShadow = true;
+    a.position.set(carryX, restOnBedY, 0); b.position.copy(a.position);
+    scene.add(a, b);
+    topPose(camPos, camLook, camUp);
+    camera.position.copy(camPos); camera.up.copy(camUp); camera.lookAt(camLook); camera.updateMatrixWorld(true);
+    try { await renderer.compileAsync(scene, camera); } catch { /* the render below compiles what is left */ }
+    await new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 1500 }) : setTimeout(r, 200)));
+    renderer.render(scene, camera);
+    scene.remove(a, b);
+    a.geometry.dispose(); b.geometry.dispose(); lit.dispose(); flat.dispose(); tex.dispose();
+  }
+
+  /** Night: a world point as seen from the final (square, still) camera: CSS px, and px per meter there. */
+  function projectFinal(pt: THREE.Vector3, w: number, h: number) {
+    const cam = camera.clone();
+    const look = new THREE.Vector3(), pos = new THREE.Vector3();
+    nightFinal(look, pos);
+    cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(look); cam.updateMatrixWorld(true);
+    const a = pt.clone().project(cam), b = pt.clone().add(new THREE.Vector3(1, 0, 0)).project(cam);
+    return { x: (a.x * 0.5 + 0.5) * w, y: (-a.y * 0.5 + 0.5) * h, pxPerM: Math.abs((b.x - a.x) * 0.5 * w) };
+  }
+  /** Night: the notice's quad on the door (TL, TR, BR, BL), with the camera as it is now. */
+  function noticeQuad(w: number, h: number) {
+    if (!shop) return null;
+    const { c, w: nw, h: nh } = shop.notice;
+    return [project(c.x - nw / 2, c.y + nh / 2, c.z, w, h), project(c.x + nw / 2, c.y + nh / 2, c.z, w, h), project(c.x + nw / 2, c.y - nh / 2, c.z, w, h), project(c.x - nw / 2, c.y - nh / 2, c.z, w, h)];
+  }
+
+  /** Night: the free part of the screen for the shop's frames (fractions of the canvas). */
+  function setFrame(f: { l: number; t: number; r: number; b: number }) { frame = f; }
+
+  return { state, render, resize, project, cacambaRect, farLayout, dispose, landed, cSize, finHandoff, sideNumberRect, warm, shop, projectFinal, noticeQuad, setFrame, loadServices };
 }
 
 export type TruckScene = Awaited<ReturnType<typeof createTruckScene>>;

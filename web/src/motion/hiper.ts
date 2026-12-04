@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, prefersReducedMotion, isMobile, ease } from '../engine';
 import { hipercentroOpen } from '../data/rules';
+import { startShop, shopReady } from './shop';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,6 +54,10 @@ export function startHiper() {
     const clocks = qa('[data-hiper-clock]');
     const nexts = qa('[data-hiper-next]');
     const buttons = qa<HTMLButtonElement>('[data-hiper-day]');
+    const rows = qa<HTMLButtonElement>('[data-hiper-row]');
+    const states = qa('[data-hiper-state-text]');
+    const panel = q<HTMLElement>('[data-hiper-panel]');
+    const inRow = (r: HTMLElement, d: number) => r.dataset.hiperRow!.split(',').includes(String(d));
     const door = q<HTMLElement>('[data-hiper-door]')!;
     const swing = q<HTMLElement>('[data-hiper-swing]');
     const reduced = prefersReducedMotion();
@@ -80,8 +85,13 @@ export function startHiper() {
         b.setAttribute('aria-pressed', d === selected ? 'true' : 'false');
         b.classList.toggle('is-today', d === now.day);
       });
+      rows.forEach((r) => {
+        r.setAttribute('aria-pressed', inRow(r, selected) ? 'true' : 'false');
+        r.classList.toggle('is-today', inRow(r, now.day));
+      });
     };
 
+    let lastNext = '';
     const update = () => {
       const prevDay = now.day;
       now = bhNow();
@@ -97,14 +107,22 @@ export function startHiper() {
         const when = n.ahead === 0 ? 'hoje' : n.ahead === 1 ? 'amanhã' : longOf(n.d).toLowerCase();
         nextText = open ? `Pode colocar, permanecer e retirar até ${when} às ${n.h} hr.` : `A colocação no hipercentro libera ${when} às ${n.h} hr.`;
       }
+      lastNext = nextText;
       nexts.forEach((x) => { x.textContent = nextText; });
+      states.forEach((x) => { x.textContent = open ? 'Liberado agora' : 'Fora do horário'; });
+      if (panel) {
+        panel.dataset.open = open ? 'true' : 'false';
+        panel.style.setProperty('--now', ((now.hour + now.minute / 60) / 24).toFixed(4));
+      }
       if (live) live.textContent = `Agora em BH, ${time}. ${open ? 'Horário liberado' : 'Fora do horário'}. ${nextText}`;
       render();
       if (shown) gsap.to(hand, { rotation: hourAngle(), svgOrigin: ORIGIN, duration: 0.6, ease: ease.soft });
     };
 
     const ac = new AbortController();
-    buttons.forEach((b) => b.addEventListener('click', () => { selected = +b.dataset.hiperDay!; render(); }, { signal: ac.signal }));
+    buttons.forEach((b) => b.addEventListener('click', () => { selected = +b.dataset.hiperDay!; render(); root.dispatchEvent(new Event('hiper:day')); }, { signal: ac.signal }));
+    // the panel's rows: that group's day on the wall clock
+    rows.forEach((r) => r.addEventListener('click', () => { selected = inRow(r, now.day) ? now.day : +r.dataset.hiperPick!; render(); root.dispatchEvent(new Event('hiper:day')); }, { signal: ac.signal }));
 
     // the seconds hand runs while the clock is on screen
     let onScreen = false;
@@ -122,6 +140,13 @@ export function startHiper() {
     if (reduced) {
       shown = true;
       gsap.set(hand, { rotation: hourAngle(), svgOrigin: ORIGIN });
+    } else if (shopReady()) {
+      // the 3D shop (motion/shop.ts): the street, the truck waiting for 20 hr, the door coming down
+      shown = true;
+      kills.push(startShop(root, {
+        info: () => ({ day: now.day, hour: now.hour, minute: now.minute, open: hipercentroOpen(now.day, now.hour), next: lastNext }),
+        selected: () => selected,
+      }));
     } else {
       root.dataset.door = 'on';
       root.dataset.sweep = 'on';

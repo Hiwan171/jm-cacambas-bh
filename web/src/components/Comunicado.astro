@@ -18,6 +18,12 @@ const runs = Array.from({ length: 7 });
       <H id="com-title" class="sr-only">{comunicado.alert} {comunicado.title}</H>
       <span class="com__beacon" aria-hidden="true" data-com-beacon></span>
       <p class="stencil com__alert" aria-hidden="true" data-com-alert>{comunicado.alert}</p>
+      <!-- the real caçamba and the scammer's fake, in 3D (scene/pair.ts); the tapes isolate the fake one -->
+      <canvas class="com__canvas" data-com-canvas aria-hidden="true"></canvas>
+      <p class="plaqueta com__tag com__tag--real" data-com-tag="real" aria-hidden="true">Original JM</p>
+      <p class="plaqueta com__tag com__tag--fake" data-com-tag="fake" aria-hidden="true">Falsa · golpe</p>
+      <p class="stencil com__slam" data-com-slam aria-hidden="true">Golpe</p>
+      <p class="stencil com__verdict" data-com-verdict aria-hidden="true"></p>
       <div class="com__tapes" aria-hidden="true">
         {['a', 'b'].map((k) => (
           <div class={`com__tape com__tape--${k}`} data-com-tape={k}>
@@ -31,6 +37,50 @@ const runs = Array.from({ length: 7 });
         ))}
       </div>
       <p class="plaqueta com__sub" data-com-sub>{comunicado.subtitle}</p>
+
+      <!-- moment 2 (3D version): the three rules, each on a giant caution tape pulled across -->
+      <div class="com__rules" data-com-rules>
+        <p class="plaqueta com__rules-k" data-com-rules-k>{comunicado.short.kicker}</p>
+        <ol class="com__rules-list">
+          {comunicado.short.rules.map((r, i) => (
+            <li class="com__rule" data-com-rule={i}>
+              <div class="com__rule-body">
+                <i class="com__hatch" aria-hidden="true"></i>
+                <span class="stencil com__rule-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="stencil com__rule-t">{r}{i === 2 && <>: <a href={site.phones.fixed.href}>{site.phones.fixed.label}</a></>}</span>
+                <i class="com__hatch" aria-hidden="true"></i>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- moment 3 (3D version): the official channels, painted on the real caçamba's other side -->
+      <div class="com__doc" data-com-doc>
+        <h3 class="stencil com__doc-t">{comunicado.short.trust}</h3>
+        <div class="com__plate" data-com-plate>
+          <dl class="com__plate-col">
+            <div><dt>WhatsApp / celular</dt><dd><a class="stencil num" href={site.phones.mobile.href}>{site.phones.mobile.label}</a></dd></div>
+            <div><dt>Fixo</dt><dd><a class="stencil num" href={site.phones.fixed.href}>{site.phones.fixed.label}</a></dd></div>
+            <div><dt>Pix · CNPJ</dt><dd class="stencil num">{site.cnpj}</dd></div>
+          </dl>
+          <dl class="com__plate-col">
+            <div><dt>Site</dt><dd><a class="stencil" href="/">jmcacambasbh.com.br</a></dd></div>
+            <div><dt>E-mails</dt><dd>{site.emails.map((e) => <a class="com__plate-mail" href={`mailto:${e}`}>{e}</a>)}</dd></div>
+          </dl>
+        </div>
+        <!-- the last words, on a caution tape running under the caçamba -->
+        <div class="com__doc-tape">
+          <div class="com__doc-run">
+            <p class="stencil com__doc-p">{comunicado.short.trustSub}</p><i class="com__hatch" aria-hidden="true"></i>
+            <p class="stencil com__doc-note">{comunicado.short.note}</p><i class="com__hatch" aria-hidden="true"></i>
+          </div>
+          <div class="com__doc-run" aria-hidden="true">
+            <p class="stencil com__doc-p">{comunicado.short.trustSub}</p><i class="com__hatch"></i>
+            <p class="stencil com__doc-note">{comunicado.short.note}</p><i class="com__hatch"></i>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

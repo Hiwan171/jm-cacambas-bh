@@ -1,5 +1,6 @@
 // The signature: scroll operates the poliguindaste. One variable (p) drives the 3D scene and every
 // DOM element that narrates it (title, step label, payment note, 5 m³ dimensions, blue takeover).
+import { servicesOverlay } from './services';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, prefersReducedMotion, isMobile } from '../engine';
@@ -68,6 +69,11 @@ export function startHero() {
       titles: [...dif.querySelectorAll('.dif__h .dif__ink')].map((e) => e.textContent?.trim() || ''),
     } : undefined;
     if (dif) { dif.dataset.dif3d = 'on'; dif.dataset.tone = 'concreto'; }
+    // and Serviços right after it: the same scene goes on (scene/svc.ts), the section laid over it
+    const svr = dif?.nextElementSibling?.matches('[data-svr]') ? (dif.nextElementSibling as HTMLElement) : null;
+    if (svr && !prefersReducedMotion()) svr.dataset.svc3d = 'on';
+    const svcOver = svr?.dataset.svc3d ? servicesOverlay(svr) : null;
+    const svcOff = () => { if (!svr?.dataset.svc3d) return; svcOver?.reset(); delete svr.dataset.svc3d; svr.dispatchEvent(new Event('svc:off')); };
     const difPanels = dif ? [...dif.querySelectorAll<HTMLElement>('.dif__panel')] : [];
     const difPanelsBox = dif?.querySelector<HTMLElement>('.dif__panels') ?? null;
     // leader lines (desktop) from each painted title to its card
@@ -91,7 +97,14 @@ export function startHero() {
     }
     const difCall = dif?.querySelector<HTMLElement>('.dif__call') ?? null;
     const difHead = dif?.querySelector<HTMLElement>('.dif__head') ?? null;
-    const ext = () => (dif ? Math.max(0, dif.offsetHeight - innerHeight) : 0);
+    // (Serviços overlaps the Diferencial's last screen: its length past that)
+    const ext = () => (dif ? Math.max(0, dif.offsetHeight - innerHeight) : 0) + (svr?.dataset.svc3d ? Math.max(0, svr.offsetHeight - innerHeight) : 0);
+    let sTarget = 0;
+    const svcP = { v: 0 };
+    const sst = svr?.dataset.svc3d ? ScrollTrigger.create({
+      trigger: svr, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
+      onUpdate: (s) => { sTarget = s.progress; },
+    }) : null;
     let dTarget = 0;
     const dv = { v: 0 };
 
@@ -137,11 +150,19 @@ export function startHero() {
           scene.resize(w, h);
           canvas.classList.add('is-ready');
           maybeDrive();
+          // the services' scale model: built when the page is idle, well before the section
+          if (svcOver) {
+            const s0 = scene;
+            const go = () => { if (!dead) s0.loadServices()?.catch(() => { svcOff(); ScrollTrigger.refresh(); }); };
+            // after the hero's entrance (it never competes with the truck arriving), when the page is idle
+            setTimeout(() => { if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 }); else go(); }, 4500);
+          }
         })
         .catch(() => {
           html.classList.remove('gl-on'); html.classList.add('no-gl');
           // no 3D after all: the Diferencial goes back to its own blue section
           if (dif) { delete dif.dataset.dif3d; dif.dataset.tone = 'azul'; }
+          svcOff();
           ScrollTrigger.refresh();
         });
     };
@@ -165,6 +186,8 @@ export function startHero() {
       if (Math.abs(target - p.v) < 0.0002) p.v = target;
       dv.v += (dTarget - dv.v) * (1 - Math.pow(0.84, r));
       if (Math.abs(dTarget - dv.v) < 0.0002) dv.v = dTarget;
+      svcP.v += (sTarget - svcP.v) * (1 - Math.pow(0.85, r));
+      if (Math.abs(sTarget - svcP.v) < 0.0001) svcP.v = sTarget;
       if (!visible) return;
       const P = p.v, Dp = dv.v;
 
@@ -184,6 +207,8 @@ export function startHero() {
       if (!scene) return;
       scene.state.p = P;
       scene.state.d = Dp;
+      scene.state.s = svcP.v;
+      svcOver?.update(svcP.v);
       scene.state.t = time;
       scene.state.mx = idle.x;
       scene.state.my = idle.y;
@@ -304,7 +329,9 @@ export function startHero() {
       dead = true;
       gsap.ticker.remove(tick);
       ro.disconnect();
-      st.kill(); vis.kill(); dst?.kill();
+      st.kill(); vis.kill(); dst?.kill(); sst?.kill();
+      svcOver?.reset();
+      if (svr) delete svr.dataset.svc3d;
       scene?.dispose();
       scene = null;
       if (dif) {

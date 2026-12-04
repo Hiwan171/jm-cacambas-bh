@@ -32,10 +32,22 @@ const at = (r: number, h: number) => {
 };
 // the window of a day, as written on the clock face and the notice
 const windowOf = (d: number) => (d === 0 ? 'Liberado o dia todo' : d === 6 ? 'até 7 hr · a partir das 14 hr' : 'até 7 hr · a partir das 20 hr');
-const shortWin = (d: number) => (d === 0 ? 'o dia todo' : d === 6 ? 'até 7 · após 14' : 'até 7 · após 20');
+// two halves: one line on the door, stacked in the phone's column
+const shortWin = (d: number) => (d === 0 ? ['o dia', 'todo', ' '] : d === 6 ? ['até 7', 'após 14', ' · '] : ['até 7', 'após 20', ' · ']);
+// the readable side panel (3D version): the week in three groups, each with its 24 h bar
+const groups = [
+  { k: 'Seg a sex', days: '1,2,3,4,5', rep: 2, parts: [['das', '20h'], ['às', '7h']], tail: '' },
+  { k: 'Sábado', days: '6', rep: 6, parts: [['até', '7h'], ['e a partir das', '14h']], tail: '' },
+  { k: 'Dom e feriados', days: '0', rep: 0, parts: [['', 'Livre']], tail: 'o dia todo' },
+];
 const dayData = JSON.stringify(days.map((x) => ({ d: x.d, long: x.long, win: windowOf(x.d) })));
 ---
 <section class="hiper" data-tone="asfalto" aria-labelledby="hiper-title" data-hiper data-days={dayData}>
+  <!-- the 3D version (motion/shop.ts): the street at night, the shop, the truck waiting for 20 hr -->
+  <div class="hiper__stage3d" data-shop-stage>
+    <canvas class="hiper__canvas" data-shop-canvas aria-hidden="true"></canvas>
+    <p class="plaqueta hiper__step" data-shop-step aria-hidden="true"></p>
+  </div>
   <span class="hiper__housing" aria-hidden="true"></span>
   <span class="hiper__edge" data-hiper-lead aria-hidden="true"><i></i><i></i></span>
   <div class="hiper__door" data-hiper-door>
@@ -43,6 +55,25 @@ const dayData = JSON.stringify(days.map((x) => ({ d: x.d, long: x.long, win: win
       <p class="plaqueta hiper__kicker">Regra de BH · caçambas</p>
       <h2 id="hiper-title" class="stencil hiper__title">{hipercentro.title.split(' ').map((w, i) => <><span class="w">{w}</span>{i === 0 ? ' ' : ''}</>)}</h2>
       <p class="lead hiper__lead">{hipercentro.lead}</p>
+      <div class="hiper__panel" data-hiper-panel data-open="false">
+        <p class="hiper__now"><span class="hiper__dot" aria-hidden="true"></span><span data-hiper-state-text>Fora do horário</span><span class="hiper__now-t">BH <span data-hiper-clock>--:--</span></span></p>
+        <p class="hiper__next" data-hiper-next></p>
+        <ul class="hiper__rows" role="list">
+          {groups.map((g) => (
+            <li>
+              <button type="button" class="hiper__row" data-hiper-row={g.days} data-hiper-pick={g.rep} aria-label={`${g.k}: ver no relógio`}>
+                <span class="hiper__row-k">{g.k}</span>
+                <span class="hiper__row-w">{g.parts.map(([a, b]) => <>{a ? `${a} ` : ''}<b>{b}</b>{' '}</>)}{g.tail}</span>
+                <span class="hiper__bar" aria-hidden="true">
+                  {hours.map((h) => <i class:list={{ 'is-open': hipercentroOpen(g.rep, h) }}></i>)}
+                  <span class="hiper__bar-now"></span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p class="hiper__scale" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></p>
+      </div>
     </div>
 
     <div class="hiper__board wrap">
@@ -114,7 +145,7 @@ const dayData = JSON.stringify(days.map((x) => ({ d: x.d, long: x.long, win: win
               <span class="hiper__strip" aria-hidden="true">
                 {hours.map((h) => <i class:list={{ 'is-open': hipercentroOpen(day.d, h) }}></i>)}
               </span>
-              <span class="hiper__day-w" aria-hidden="true">{shortWin(day.d)}</span>
+              <span class="hiper__day-w" aria-hidden="true">{shortWin(day.d)[0]}<span class="hiper__day-sep">{shortWin(day.d)[2]}</span>{shortWin(day.d)[1]}</span>
             </button>
           ))}
         </div>

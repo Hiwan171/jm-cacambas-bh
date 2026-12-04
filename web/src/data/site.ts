@@ -143,6 +143,18 @@ export const comunicado = {
     'Sempre confirme os dados antes de efetuar qualquer pagamento.',
   ],
   sorry: 'Lamentamos profundamente pelos transtornos causados por terceiros e estamos à disposição para ajudar.',
+  // the 3D version (motion/comunicado.ts): the same information, short, in two more moments
+  short: {
+    kicker: 'Comunicado JM · período com alto índice de golpes e tentativas de fraude',
+    rules: [
+      'Não fale com nenhum outro número',
+      'Não pague nem passe dados por mensagem suspeita',
+      'Na dúvida, ligue para o fixo',
+    ],
+    trust: 'Só confie no que está pintado na caçamba',
+    trustSub: 'Pagamentos só pelos canais oficiais. A JM nunca envia links de terceiros: confirme os dados antes de pagar.',
+    note: 'Lamentamos os transtornos causados por terceiros. Estamos à disposição para ajudar.',
+  },
 };
 
 export const contato = {
