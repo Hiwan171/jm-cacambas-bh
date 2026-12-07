@@ -26,11 +26,15 @@ npm run preview      # serve o build
 
 Os 6 GLBs originais do Meshy (332 MB) foram otimizados para `public/models/` (2,5 MB no total):
 simplificação de malha, texturas WebP 512–1024 px e compressão Meshopt. Para reprocessar, ver
-`../_tools/opt2.sh`.
+`../_tools/opt2.sh`. Celulares (até 767 px) recebem a versão leve em `public/models/m/` (metade dos triângulos,
+texturas de 512 px, cerca de 40% menos bytes); depois de mudar um modelo, refaça-a com `../_tools/opt-mobile.sh`.
 
 ## Antes de publicar
 
-- Substituir o texto provisório de `/politica-de-privacidade/`.
+- Pedir revisão jurídica da `/politica-de-privacidade/` (texto escrito a partir do que o site faz).
 - Colocar as URLs reais de Instagram, Facebook e Youtube em `src/data/site.ts`.
 - A página de calibração do caminhão fica em `../_tools/debug-truck.astro` (copie para `src/pages/` quando precisar).
-- Deploy: qualquer host estático (Vercel, Netlify, Cloudflare Pages). Pasta de saída: `dist/`.
+- Deploy: qualquer host estático (Vercel, Netlify, Cloudflare Pages, hospedagem Apache). Pasta de saída: `dist/`.
+- Compressão e cache: `public/.htaccess` (Apache) e `public/_headers` (Netlify/Cloudflare Pages) servem os `.glb`
+  com gzip/brotli e deixam `/_astro/` em cache permanente. Em outro host, ative gzip/brotli para
+  `model/gltf-binary`, JS, CSS e HTML: sem compressão o primeiro carregamento no celular fica perto do dobro.

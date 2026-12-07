@@ -31,7 +31,7 @@ const at = (r: number, h: number) => {
   return { x: (C + r * Math.cos(a)).toFixed(1), y: (C + r * Math.sin(a)).toFixed(1) };
 };
 // the window of a day, as written on the clock face and the notice
-const windowOf = (d: number) => (d === 0 ? 'Liberado o dia todo' : d === 6 ? 'até 7 hr · a partir das 14 hr' : 'até 7 hr · a partir das 20 hr');
+const windowOf = (d: number) => (d === 0 ? 'Liberado o dia todo' : d === 6 ? 'até 7h · a partir das 14h' : 'até 7h · a partir das 20h');
 // two halves: one line on the door, stacked in the phone's column
 const shortWin = (d: number) => (d === 0 ? ['o dia', 'todo', ' '] : d === 6 ? ['até 7', 'após 14', ' · '] : ['até 7', 'após 20', ' · ']);
 // the readable side panel (3D version): the week in three groups, each with its 24 h bar
@@ -92,7 +92,7 @@ const dayData = JSON.stringify(days.map((x) => ({ d: x.d, long: x.long, win: win
             <div class="hiper__face hiper__face--closed">
               <span class="plaqueta hiper__sign-k">Agora em BH · <b class="num" data-hiper-clock>--:--</b></span>
               <span class="stencil hiper__sign-t" data-hiper-label>Confira o<br />horário</span>
-              <span class="hiper__sign-n" data-hiper-next>Dias úteis das 20 hr às 7 hr; sábado a partir das 14 hr; domingo e feriados, livre.</span>
+              <span class="hiper__sign-n" data-hiper-next>Dias úteis das 20h às 7h; sábado a partir das 14h; domingo e feriados, livre.</span>
             </div>
           </div>
           </div>
@@ -137,7 +137,7 @@ const dayData = JSON.stringify(days.map((x) => ({ d: x.d, long: x.long, win: win
         <p class="plaqueta hiper__notice-k">Zona Hipercentral · BH</p>
         <div class="hiper__week" role="group" aria-label="Ver o horário de cada dia no relógio">
           {days.map((day) => (
-            <button type="button" class="hiper__day" data-hiper-day={day.d} aria-pressed={day.d === initial ? 'true' : 'false'} aria-label={`${day.long}: ${windowOf(day.d)}`}>
+            <button type="button" class="hiper__day" data-hiper-day={day.d} aria-pressed={day.d === initial ? 'true' : 'false'}>
               <span class="hiper__day-k">
                 {day.short}
                 <svg class="hiper__pen" viewBox="0 0 60 30" aria-hidden="true"><path d="M8 17 C6 7 30 3 46 6 C58 9 56 22 40 26 C24 29 6 26 7 15 C8 10 14 7 20 6" /></svg>
@@ -145,7 +145,9 @@ const dayData = JSON.stringify(days.map((x) => ({ d: x.d, long: x.long, win: win
               <span class="hiper__strip" aria-hidden="true">
                 {hours.map((h) => <i class:list={{ 'is-open': hipercentroOpen(day.d, h) }}></i>)}
               </span>
-              <span class="hiper__day-w" aria-hidden="true">{shortWin(day.d)[0]}<span class="hiper__day-sep">{shortWin(day.d)[2]}</span>{shortWin(day.d)[1]}</span>
+              {/* the name is what is on the button (day and window), the day in full for screen readers last */}
+              <span class="hiper__day-w">{shortWin(day.d)[0]}<span class="hiper__day-sep">{shortWin(day.d)[2]}</span>{shortWin(day.d)[1]}</span>
+              <span class="sr-only"> ({day.long})</span>
             </button>
           ))}
         </div>

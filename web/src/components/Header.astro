@@ -24,7 +24,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   </a>
   <div class="site-header__actions">
     <a class="btn btn--azul head-cta" href={site.whatsapp} target="_blank" rel="noopener">
-      <span class="roll"><span>{hero.cta}</span><span aria-hidden="true">{hero.cta}</span></span>
+      <span class="roll" data-t={hero.cta}><span>{hero.cta}</span></span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
       <span class="menu-btn__t">Menu</span>

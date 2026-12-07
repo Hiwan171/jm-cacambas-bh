@@ -41,8 +41,8 @@ export function shopReady() {
 type Info = { day: number; hour: number; minute: number; open: boolean; next: string };
 const STEPS: [number, string][] = [
   [0, 'Fim de tarde no hipercentro'],
-  [NIGHT.wait[0], 'Esperando dar 20 h'],
-  [NIGHT.close[0], '20 h: as lojas fecham'],
+  [NIGHT.wait[0], 'Esperando dar 20h'],
+  [NIGHT.close[0], '20h: as lojas fecham'],
   [NIGHT.deliver[0] + 0.01, 'Colocação liberada'],
   [NIGHT.deliver[0] + 0.17, 'Caçamba na calçada'],
 ];
@@ -62,6 +62,7 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
   const homes = [head, notice, lock].map((el) => ({ el, parent: el.parentNode!, next: el.nextSibling }));
   stage.append(head, notice, lock);
 
+  let ready = false;
   let scene: TruckScene | null = null, dead = false, visible = false, target = 0, span = 1, lastStep = '';
   let w = stage.clientWidth, h = stage.clientHeight;
   const hv = { v: 0 };
@@ -73,15 +74,19 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
     onRefresh: (s) => { span = Math.max(1, s.end - s.start); },
   });
   const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
+  let asked = false;
   const load = () => {
-    import('../scene/truck')
+    if (asked) return;
+    asked = true;
+    return import('../scene/truck')
       .then((m) => m.createTruckScene(canvas, { mobile, base: import.meta.env.BASE_URL, mode: 'night' }))
       .then((s) => {
         if (dead) { s.dispose(); return; }
         scene = s;
         s.resize(w, h);
         measure();
-        return s.warm();
+        // drawn only once warm (shaders compiled, textures up): until then the poster shows, not an empty clear
+        return s.warm().then(() => { if (!dead) { ready = true; canvas.classList.add('is-ready'); } });
       })
       .catch((e) => { console.warn('shop: 3D off', e); teardown(); ScrollTrigger.refresh(); });
   };
@@ -116,8 +121,15 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
   };
   // the free part of the screen for the shop's frames: right of (desktop) or under (narrow) the head, above the
   // bottom bar, above the week card (phones). Measured from the DOM, so it holds at any size.
+  // desktop (wide): the rule is a lambe-lambe poster pasted on the wall left of the shop (mapped onto it like the
+  // notice was on the door), so the final view takes the wall in and the door keeps only its clock and sign
+  const wallMode = () => !mobile && w >= 900;
+  let wall = false;
   const measure = () => {
     if (!scene) return;
+    wall = wallMode();
+    if (wall) root.dataset.wall = ''; else delete root.dataset.wall;
+    if (!wall) head.style.transform = '';
     const sr = stage.getBoundingClientRect();
     const box = { l: w, t: h, r: 0, b: 0 };
     // desktop: the head is a card (its whole box); phones: the kicker and the status line
@@ -131,7 +143,10 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
     const gap = Math.max(18, Math.min(w, h) * 0.035);
     const foot = Math.min(step.getBoundingClientRect().top - sr.top, h * 0.9) - gap; // the step / the bottom bar
     let f: { l: number; t: number; r: number; b: number };
-    if (mobile) {
+    if (wall) {
+      const hb = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? h * 0.1;
+      f = { l: side, t: Math.max(h * 0.11, hb - sr.top + gap * 0.5), r: w - side, b: foot }; // the whole screen: no card
+    } else if (mobile) {
       const n = notice.getBoundingClientRect();
       f = { l: side * 0.5, t: box.b + gap, r: w - side * 0.5, b: Math.min(foot, n.top - sr.top - gap * 1.4) };
     } else if (w >= 900) {
@@ -139,7 +154,7 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
     } else {
       f = { l: side, t: box.b + gap, r: w - side, b: foot }; // the head, a band on top
     }
-    scene.setFrame({ l: f.l / w, t: f.t / h, r: f.r / w, b: f.b / h });
+    scene.setFrame({ l: f.l / w, t: f.t / h, r: f.r / w, b: f.b / h }, wall);
     place();
   };
   const ro = new ResizeObserver(() => { w = stage.clientWidth; h = stage.clientHeight; scene?.resize(w, h); measure(); });
@@ -180,6 +195,7 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
     if (bg !== bgKey) { bgKey = bg; stage.style.background = `rgba(${bg})`; }
     const ink = k > 0.45 ? 'asfalto' : 'concreto';
     if (html.dataset.head !== ink) html.dataset.head = ink;
+    if (step.dataset.ink !== ink) step.dataset.ink = ink; // the narration reads on the concreto as on the night
 
     // narration (then the rule takes over)
     let label = B < 1 ? 'Rumo ao hipercentro' : STEPS[0][1];
@@ -199,7 +215,7 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
     // the sign: fora do horário → liberada at 20 hr (story); then the real state
     const flip = lerp(closed, info.open ? 1 : 0, toReal);
 
-    if (scene?.shop) {
+    if (scene?.shop && ready) {
       // dial: the day shown (the story's today, then the chosen day), the hour now, the window lighting at 20 hr
       const realPhase = H > NIGHT.rule[0];
       const day = realPhase ? api.selected() : today();
@@ -214,8 +230,8 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
           { k: `Agora em BH · ${t}`, title: ['Caçamba', 'liberada'], note: info.open ? info.next : '' });
       } else {
         drawSign(`story|${t}`,
-          { k: `Agora em BH · ${t}`, title: ['Fora do', 'horário'], note: 'A colocação no hipercentro libera hoje às 20 hr.' },
-          { k: 'Agora em BH · 20:00', title: ['Caçamba', 'liberada'], note: 'Pode colocar, permanecer e retirar até amanhã às 7 hr.' });
+          { k: `Agora em BH · ${t}`, title: ['Fora do', 'horário'], note: 'A colocação no hipercentro libera hoje às 20h.' },
+          { k: 'Agora em BH · 20:00', title: ['Caçamba', 'liberada'], note: 'Pode colocar, permanecer e retirar até amanhã às 7h.' });
       }
       scene.state.h = H;
       scene.state.b = B;
@@ -239,9 +255,13 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
       head.style.opacity = hk.toFixed(3);
       head.style.visibility = hk > 0.01 ? 'visible' : 'hidden';
       if ((hk > 0.6) !== (head.dataset.in === '')) { if (hk > 0.6) head.dataset.in = ''; else delete head.dataset.in; }
-      notice.style.visibility = rk > 0.01 ? 'visible' : 'hidden';
+      if (wall && hk > 0.01) {
+        const q = scene.wallQuad(w, h);
+        if (q) head.style.transform = quadMatrix(head.offsetWidth, head.offsetHeight, q);
+      }
+      notice.style.visibility = !wall && rk > 0.01 ? 'visible' : 'hidden';
       notice.style.opacity = rk.toFixed(3);
-      if (!mobile && rk > 0.01) {
+      if (!mobile && !wall && rk > 0.01) {
         const q = scene.noticeQuad(w, h);
         if (q) notice.style.transform = quadMatrix(notice.offsetWidth, notice.offsetHeight, q);
       }
@@ -261,8 +281,11 @@ export function startShop(root: HTMLElement, api: { info: () => Info; selected: 
     if (prev) { prev.style.removeProperty('--tail'); prev.style.marginBottom = ''; }
     scene?.dispose(); scene = null;
     delete root.dataset.shop;
+    delete root.dataset.wall;
     for (const { el, parent, next } of homes) parent.insertBefore(el, next);
     for (const el of [head, notice, step, stage]) el.style.cssText = '';
+    delete step.dataset.ink;
+    canvas.classList.remove('is-ready');
     lock.style.cssText = '';
   };
   return teardown;

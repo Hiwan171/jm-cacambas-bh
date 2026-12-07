@@ -5,8 +5,8 @@
 //    left, along the bottom and away to the right, back past the camera from right to left, then up
 //    and away out of the top right corner. Each photo lies along the path (tangent + world up) and
 //    always shows its face to the camera, so the photos never read mirrored.
-// 3. Once the band has gone, the photos come back one by one from outside the frame, each from the
-//    direction of its own slot, and settle in the grid.
+// 3. As each real photo leaves the band (its copies still trailing), it comes back from outside the frame, from the
+//    direction of its own slot, and settles in the grid.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, prefersReducedMotion, isMobile } from '../engine';
@@ -141,8 +141,16 @@ export function startGallery() {
     ScrollTrigger.refresh();
 
     // band timing (progress of the locked part)
-    const BAND_END = 0.6; // the tail has left through the top right
-    const FLY_START = 0.54, FLY_STEP = 0.05, FLY_DUR = 0.13; // last photo lands at 0.54 + 5 * 0.05 + 0.13 = 0.92
+    // (the locked part is 3.6 screens on desktop, 2.9 on phones: CSS .gal[data-carousel])
+    const BAND_END = 0.66; // the tail has left through the top right
+    // 3. each photo comes back as soon as it has left the band (never before: it would jump), on a schedule that
+    // overlaps the band's tail, so the frame is never empty between the two; the grid is whole by ~0.79 and holds
+    // still well under a screen (the finale takes it over from there)
+    const FLY_START = 0.48, FLY_STEP = 0.035, FLY_DUR = 0.13;
+    const flyAt = (i: number) => {
+      const leave = BAND_END * (path.length + i * spacing) / (path.length + band.length * spacing);
+      return Math.max(leave + 0.008, FLY_START + i * FLY_STEP);
+    };
 
     const tick = () => {
       if (!visible) return;
@@ -164,15 +172,16 @@ export function startGallery() {
         const x = x0 + dir * drift * toExit;
         el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
       });
-      kicker.style.opacity = String((smooth(range(E, 0.55, 1)) * (1 - smooth(range(G, 0.42, 0.58)))).toFixed(3));
+      kicker.style.opacity = String((smooth(range(E, 0.55, 1)) * (1 - smooth(range(G, 0.48, 0.64)))).toFixed(3));
 
       // 2. the band along the S
       const L = path.length;
       const pull = range(G, 0, BAND_END) * (L + band.length * spacing);
       band.forEach((el, i) => {
         const isCard = i < cards.length;
-        const m = isCard ? outCubic(range(G, FLY_START + i * FLY_STEP, FLY_START + i * FLY_STEP + FLY_DUR)) : 0;
-        const started = isCard && G >= FLY_START + i * FLY_STEP;
+        const f0 = isCard ? flyAt(i) : 1;
+        const m = isCard ? outCubic(range(G, f0, f0 + FLY_DUR)) : 0;
+        const started = isCard && G >= f0;
         // a photo flying in (or landed) is drawn under water by motion/waterGL.ts; it starts outside the frame,
         // so the hand-over is never seen
         if (isCard && started !== (el.dataset.fly === 'on')) { if (started) el.dataset.fly = 'on'; else delete el.dataset.fly; }
@@ -212,10 +221,10 @@ export function startGallery() {
       });
 
       // the water's strength (motion/water.ts) grows as the first photo flies in and is full before it lands
-      root.dataset.water = smooth(range(G, FLY_START, FLY_START + 0.08)).toFixed(3);
+      root.dataset.water = smooth(range(G, flyAt(0), flyAt(0) + 0.08)).toFixed(3);
 
       // faint orbit lines turning slowly behind everything, gone before the grid
-      const ok = smooth(range(E, 0.4, 1)) * (1 - smooth(range(G, 0.45, 0.62)));
+      const ok = smooth(range(E, 0.4, 1)) * (1 - smooth(range(G, 0.5, 0.68)));
       orbits.forEach((o, i) => {
         const a = (i ? 150 : -20) + (E + G * 2) * (i ? -40 : 50);
         o.style.transform = `translate(-50%, -50%) rotate(${i ? -10 : 8}deg) scaleY(${i ? 0.22 : 0.3}) rotate(${a.toFixed(2)}deg)`;

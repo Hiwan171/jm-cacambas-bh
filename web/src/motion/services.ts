@@ -26,9 +26,11 @@ export function servicesOverlay(root: HTMLElement) {
     el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
   };
 
-  function update(s: number) {
+  // pre: the end of the Diferencial (0..1 over its last stretch, motion/hero.ts): the title comes in while the
+  // Diferencial's text steps aside, so the two cross and the caçamba is never alone on the page
+  function update(s: number, pre = 0) {
     // the title: up while the caçamba is hoisted, away when the truck drives off
-    const ii = smooth(range(s, 0.005, 0.05)), io = smooth(range(s, SVC.intro[1] - 0.03, SVC.intro[1] + 0.01));
+    const ii = Math.max(smooth(range(s, 0, 0.03)), smooth(clamp01(pre))), io = smooth(range(s, SVC.intro[1] - 0.03, SVC.intro[1] + 0.01));
     show(intro, ii * (1 - io), (1 - ii) * 30 - io * 40);
     // one card per service
     let cur = 0;

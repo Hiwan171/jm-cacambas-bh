@@ -8,6 +8,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { paintCacamba, paintFake, paintSide } from './paint';
 import { loadModel } from './models';
+import { modelUrl } from './bytes';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const range = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -55,7 +56,7 @@ export async function createPairScene(canvas: HTMLCanvasElement, opts: { mobile:
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   void loader;
-  const gltf = await loadModel(`${opts.base}models/cacamba.glb`);
+  const gltf = await loadModel(modelUrl(opts.base, 'cacamba'));
   await breathe();
   const src = gltf.scene;
   src.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });

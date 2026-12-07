@@ -20,7 +20,9 @@ const Item = h === 'h1' ? 'h2' : 'h3';
           <Item class="svc__name">{s.title}</Item>
           <p class="svc__text">{s.text}</p>
           <figure class="svc__fig">
-            <Image src={photos[s.photo]} alt={s.alt} widths={[360, 560]} sizes="(max-width: 767px) 40vw, 18vw" loading="lazy" decoding="async" />
+            {/* on the Serviços page the first photo is on the first screen (the phone's largest paint): no lazy load */}
+            <Image src={photos[s.photo]} alt={s.alt} widths={[360, 560, 800]} sizes={detail ? '(max-width: 767px) 92vw, 25vw' : '(max-width: 767px) 34vw, 18vw'}
+              loading={detail && i === 0 ? 'eager' : 'lazy'} fetchpriority={detail && i === 0 ? 'high' : 'auto'} decoding="async" />
           </figure>
         </div>
       </li>

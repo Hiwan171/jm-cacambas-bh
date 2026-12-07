@@ -28,7 +28,7 @@ function paintAt(it: Item, t: number) {
   s.setProperty('--s', `${spray.toFixed(3)}`);
   s.setProperty('--mo', `${(spray > 0 && spray < 1 ? Math.sin(spray * Math.PI) * 0.95 : 0).toFixed(3)}`);
   s.setProperty('--io', t >= 0.74 ? '1' : '0'); // the paint under the plate shows once the plate starts to lift
-  const to = outCubic(range(t, 0.78, 1)).toFixed(3);
+  const to = outCubic(range(t, 0.5, 0.88)).toFixed(3); // the panel's text comes while the spray passes, not after
   it.texts.forEach((el) => el.style.setProperty('--to', to));
 }
 

@@ -50,7 +50,7 @@ function keyhole(root: HTMLElement) {
   const beacon = root.querySelector<HTMLElement>('[data-com-beacon]');
   const html = document.documentElement;
   root.dataset.keyhole = 'on';
-  const Z = () => Math.round(innerHeight * (isMobile() ? 0.95 : 1.15)); // the length of the dive
+  const Z = () => Math.round(innerHeight * (isMobile() ? 0.8 : 0.95)); // the length of the dive
   const setZ = () => root.style.setProperty('--kz', `${Z()}px`);
   setZ();
 
@@ -231,7 +231,8 @@ function keyhole(root: HTMLElement) {
 type Part = { el: HTMLElement; i: number };
 type PairHooks = { layout: (p: number, parts: Part[], P: number) => void; hit: () => void; dispose: () => void };
 // the whole stage's progress P: the pair and the checker (moment 1), the rules (2), the official channels (3)
-const P1 = 0.36;
+// (P runs over 4.2 screens on desktop, 3.7 on phones: CSS .com[data-pair] .com__intro)
+const P1 = 0.33;
 
 // a box of w×h px mapped onto a screen quad (TL, TR, BR, BL): a homography as a CSS matrix3d (origin 0 0)
 function quadMatrix(w: number, h: number, q: { x: number; y: number }[]) {
@@ -257,6 +258,10 @@ function pairScene(root: HTMLElement): PairHooks | null {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!stage || !canvas || !form || saveData || !webglOK()) return null;
   root.dataset.pair = 'on';
+  // the tape under the caçamba runs in a loop: its second run is a copy made here (the markup holds the words once)
+  const run = root.querySelector<HTMLElement>('.com__doc-run');
+  const runCopy = run?.cloneNode(true) as HTMLElement | undefined;
+  if (run && runCopy) { runCopy.setAttribute('aria-hidden', 'true'); run.after(runCopy); }
   const mobile = isMobile();
   const tagReal = root.querySelector<HTMLElement>('[data-com-tag="real"]');
   const tagFake = root.querySelector<HTMLElement>('[data-com-tag="fake"]');
@@ -337,7 +342,7 @@ function pairScene(root: HTMLElement): PairHooks | null {
     });
     if (!dead) root.dataset.painted = 'on';
   };
-  const load = () => {
+  const load = () =>
     import('../scene/pair')
       .then((m) => m.createPairScene(canvas, { mobile, base: import.meta.env.BASE_URL }))
       .then(async (s) => {
@@ -349,11 +354,10 @@ function pairScene(root: HTMLElement): PairHooks | null {
         await paintChannels(s);
       })
       .catch(() => { teardown(); ScrollTrigger.refresh(); });
-  };
   // built while the page above is still (the 3D shop parked in front of its door draws nothing then), or when
   // this section is near, whichever comes first (in small steps, see scene/pair.ts)
   let asked = false;
-  const ask = () => { if (!asked) { asked = true; load(); } };
+  const ask = () => { if (asked) return; asked = true; return load(); };
   const pre = ScrollTrigger.create({ trigger: root, start: 'top bottom+=60%', once: true, onEnter: ask });
   const prevSection = root.previousElementSibling as HTMLElement | null;
   prevSection?.addEventListener('hiper:still', ask, { once: true });
@@ -432,8 +436,10 @@ function pairScene(root: HTMLElement): PairHooks | null {
   // moments 2 and 3 (DOM): the rules pulled across on giant tapes, then the official channels
   // each rule's tape is pulled across the screen along its own length: in from one side, slowing to a stop (a
   // jolt as it goes taut), then on and out through the other side; long, overlapping windows, pure movement
-  const RULE_IN: [number, number][] = [[0.42, 0.53], [0.465, 0.575], [0.51, 0.62]];
-  const RULE_OUT: [number, number][] = [[0.64, 0.705], [0.66, 0.725], [0.68, 0.745]];
+  // the three hang still together, readable, for most of the moment (0.53 → 0.675, about half a screen); the entry and
+  // the exit are short and close-packed
+  const RULE_IN: [number, number][] = [[0.42, 0.49], [0.44, 0.51], [0.46, 0.53]];
+  const RULE_OUT: [number, number][] = [[0.675, 0.715], [0.683, 0.723], [0.691, 0.731]];
   const inCubic = (t: number) => t * t * t;
   const moments = (P: number) => {
     // which moment (CSS: ATENÇÃO steps back for the rules and leaves for the channels)
@@ -444,21 +450,27 @@ function pairScene(root: HTMLElement): PairHooks | null {
     rules.forEach((el, i) => {
       const r = range(P, RULE_IN[i][0], RULE_IN[i][1]), o = range(P, RULE_OUT[i][0], RULE_OUT[i][1]);
       const dir = i === 1 ? -1 : 1; // 01 and 03 come from the left, 02 from the right
-      // vw along the tape: -135 (off one side) → 0 (in place) → +135 (off the other)
-      const x = (-(1 - outCubic(r)) * 135 + inCubic(o) * 135) * dir;
+      // in: pulled along its own length, from off one side (vw) to its place; out: cut loose, it drops and fades
+      // where it hangs (a sideways exit cropped the sentence in every frame of it)
+      const x = -(1 - outCubic(r)) * 135 * dir;
+      const drop = inCubic(o);
       // pulled taut with a jolt (on the tape's body: the tape itself is driven by the scroll)
       if (r >= 1 && !ruleTaut[i]) { ruleTaut[i] = true; gsap.fromTo(ruleBodies[i], { scaleY: 1.16 }, { scaleY: 1, duration: 0.6, ease: 'elastic.out(1.1, 0.35)' }); }
       else if (r < 0.95) ruleTaut[i] = false;
-      vis(el, r > 0 && o < 1 ? 1 : 0, `translate3d(${x.toFixed(2)}vw, 0, 0)`);
+      vis(el, r > 0 && o < 1 ? 1 - smooth(o) : 0, `translate3d(${x.toFixed(2)}vw, ${(drop * 28).toFixed(2)}vh, 0) rotate(${(drop * dir * 4).toFixed(2)}deg)`);
     });
-    const dk = smooth(range(P, 0.88, 0.94));
+    // the claim and its tape come with moment 3, while the real one turns (the red room is never left with only
+    // the caçamba in it); the channels themselves come once the painted side faces the visitor
+    const dk = smooth(range(P, 0.735, 0.785));
     if (doc) { const v = dk > 0.005 ? 'visible' : 'hidden'; if (doc.style.visibility !== v) doc.style.visibility = v; const o = dk.toFixed(3); if (doc.style.opacity !== o) doc.style.opacity = o; }
+    const pk = smooth(range(P, 0.88, 0.94));
+    if (plate) { const v = pk > 0.005 ? '' : 'hidden'; if (plate.style.visibility !== v) plate.style.visibility = v; const o = pk.toFixed(3); if (plate.style.opacity !== o) plate.style.opacity = o; }
   };
   const layout = (p: number, parts: Part[], P: number) => {
     // moment 2 dims the scene; moment 3 brings it back
     const dim = 1 - smooth(range(P, 0.4, 0.45)) * (1 - smooth(range(P, 0.7, 0.75)));
     // the checker comes in at the end of moment 1 and goes when the rules come
-    const ck = smooth(range(p, 0.84, 0.92)) * (1 - smooth(range(P, 0.39, 0.43)));
+    const ck = smooth(range(p, 0.84, 0.92)) * (1 - smooth(range(P, 0.395, 0.43)));
     const ckKey = ck.toFixed(3);
     if (ckKey !== formMemo) {
       formMemo = ckKey;
@@ -525,6 +537,7 @@ function pairScene(root: HTMLElement): PairHooks | null {
     if (scene) gsap.killTweensOf([stampIn, spray, scene.react]);
     scene?.dispose(); scene = null;
     delete root.dataset.pair;
+    runCopy?.remove();
     home.insertBefore(form, next);
     form.style.cssText = '';
     for (const el of [tagReal, tagFake, slam, verdict, tapesBox, sub, rulesK, doc, plate, ...rules, ...ruleBodies]) if (el) el.style.cssText = '';

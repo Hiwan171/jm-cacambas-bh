@@ -208,7 +208,7 @@ export function startHero() {
       scene.state.p = P;
       scene.state.d = Dp;
       scene.state.s = svcP.v;
-      svcOver?.update(svcP.v);
+      svcOver?.update(svcP.v, dif ? range(dv.v, 0.94, 1) : 1);
       scene.state.t = time;
       scene.state.mx = idle.x;
       scene.state.my = idle.y;
@@ -272,15 +272,19 @@ export function startHero() {
       const lay = scene?.farLayout(w, h);
       if (!dif || !lay) return;
       const g = mobile ? 16 : 32;
-      // the head comes in once the camera is parked; everything steps aside as it pulls back
-      const out = 1 - range(Dp, 0.88, 0.93);
+      // the head comes in once the camera is parked; everything steps aside at the very end, as the Serviços title
+      // comes in (motion/services.ts): the caçamba is never left alone on the page between the two
+      const out = 1 - range(Dp, 0.95, 0.99);
       if (difHead) difHead.style.opacity = String(range(Dp, 0, 0.05) * out);
       // the phone: a transparent call target over the painted number
       const ph = lay.items[0];
       if (difCall) {
-        difCall.style.transform = `translate3d(${Math.round(ph.left)}px, ${Math.round(ph.top)}px, 0)`;
-        difCall.style.width = `${Math.round(ph.right - ph.left)}px`;
-        difCall.style.height = `${Math.round(ph.bottom - ph.top)}px`;
+        // the painted number can be small on a phone: the call target is never under 48px a side
+        const cw = ph.right - ph.left, ch = ph.bottom - ph.top;
+        const ex = Math.max(0, (48 - cw) / 2), ey = Math.max(0, (48 - ch) / 2);
+        difCall.style.transform = `translate3d(${Math.round(ph.left - ex)}px, ${Math.round(ph.top - ey)}px, 0)`;
+        difCall.style.width = `${Math.round(cw + 2 * ex)}px`;
+        difCall.style.height = `${Math.round(ch + 2 * ey)}px`;
         difCall.style.visibility = Dp > 0.2 && out > 0.5 ? 'visible' : 'hidden';
       }
       // the differentials as spec cards under the caçamba (phones: a column of compact cards)

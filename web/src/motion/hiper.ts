@@ -105,7 +105,7 @@ export function startHiper() {
       let nextText = '';
       if (n) {
         const when = n.ahead === 0 ? 'hoje' : n.ahead === 1 ? 'amanhã' : longOf(n.d).toLowerCase();
-        nextText = open ? `Pode colocar, permanecer e retirar até ${when} às ${n.h} hr.` : `A colocação no hipercentro libera ${when} às ${n.h} hr.`;
+        nextText = open ? `Pode colocar, permanecer e retirar até ${when} às ${n.h}h.` : `A colocação no hipercentro libera ${when} às ${n.h}h.`;
       }
       lastNext = nextText;
       nexts.forEach((x) => { x.textContent = nextText; });

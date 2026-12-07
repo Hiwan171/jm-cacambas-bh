@@ -3,9 +3,11 @@
 //  - typos fixed: "Caçmbas" → "Caçambas", "Cacambas Estacionárias" → "Caçambas Estacionárias",
 //    "acondiciona-los" → "acondicioná-los", "Lixos domiciliar" → "Lixo domiciliar"
 //  - en dashes replaced: "COMUNICADO IMPORTANTE – FIQUE ATENTO!" → "COMUNICADO IMPORTANTE: FIQUE ATENTO!"
+//  - "Aluguel de Caçambas" and the A Empresa intro were rewritten from the original's own facts (5 m³, pix on
+//    delivery, legal disposal) in place of generic SEO sentences.
 //  - interface labels are new (nav, "Role para descarregar", "Hipercentro agora", 404 copy).
 // Assumptions / placeholders:
-//  - privacy policy text is a placeholder (placeholder: true): the original page was not captured.
+//  - the privacy policy (pages/politica-de-privacidade.astro) was written from what the site does: to be reviewed by a lawyer.
 //  - social profile URLs are placeholders: the original links were not captured.
 
 export const site = {
@@ -23,7 +25,7 @@ export const site = {
   emails: ['jmcacambasltda@gmail.com', 'contabil@jmcacambasbh.com.br'],
   cnpj: '47.667.567/0001-80',
   city: 'Belo Horizonte MG',
-  hours: 'Seg à Sex 8 hr às 18 hr',
+  hours: 'Seg a Sex, 8h às 18h',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/', placeholder: true },
     { label: 'Facebook', href: 'https://www.facebook.com/', placeholder: true },
@@ -67,7 +69,7 @@ export const servicos = {
   items: [
     {
       title: 'Aluguel de Caçambas',
-      text: 'Está procurando uma empresa de locação de caçamba que seja barata e confiável? Na JM Caçambas em BH locar uma caçamba é um processo simples, conveniente e de baixo custo.',
+      text: 'Uma caçamba padrão de 5 m³, pedida pelo WhatsApp e paga no ato da entrega, via pix no CNPJ, assim que estiver posicionada no local.',
       photo: 'caminhao-rua',
       alt: 'Poliguindaste vermelho da JM carregando duas caçambas azuis numa rua de Belo Horizonte',
     },
@@ -117,8 +119,8 @@ export const hipercentro = {
   title: 'Zona Hipercentral',
   lead: 'Horário de colocação, permanência e retiradas de caçambas é:',
   rules: [
-    { big: '20 hr às 7 hr', small: 'Das 20 hr às 7hr (dias úteis)', label: 'dias úteis' },
-    { big: '14 hr sáb. às 7 hr seg.', small: 'Das 14 hr de sábado às 7 hr de Segunda-feira', label: 'fim de semana' },
+    { big: '20h às 7h', small: 'Das 20h às 7h (dias úteis)', label: 'dias úteis' },
+    { big: '14h sáb. às 7h seg.', small: 'Das 14h de sábado às 7h de segunda-feira', label: 'fim de semana' },
     { big: 'Livre', small: 'Livre nos feriados', label: 'feriados' },
   ],
 };
@@ -167,7 +169,7 @@ export const empresa = {
   kicker: 'um pouco mais sobre a jm caçambas bh',
   gallery: 'Galeria de Fotos',
   title: 'A Empresa',
-  about: 'A JM Caçambas BH é especializada em locação de Caçambas em Belo Horizonte MG. Solicite sua Caçamba online.',
+  about: 'A JM Caçambas BH loca caçambas estacionárias de 5 m³ em Belo Horizonte MG para entulho, madeira e poda, e deposita tudo em local legalizado. Peça a sua pelo WhatsApp.',
   photos: [
     { photo: 'caminhao-rua', alt: 'Poliguindaste vermelho da JM estacionado com duas caçambas azuis empilhadas', w: 1199, h: 674 },
     { photo: 'thumb-jm0', alt: 'Dois poliguindastes da JM no pátio, com caçambas azuis suspensas pelas correntes', w: 700, h: 700 },

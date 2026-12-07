@@ -4,7 +4,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initScroll, resetScroll, startScroll, stopScroll } from './scroll';
-import { initReveals } from './reveal';
+import { initReveals, showIntro } from './reveal';
 import { runLoader } from './loader';
 import { playEnter, playLeave } from './transition';
 import { prefersReducedMotion } from './env';
@@ -60,9 +60,11 @@ export async function boot(setup?: () => void) {
   setup?.();
   stopScroll();
   initPage();
-  await runLoader();
+  const quick = await runLoader();
+  document.documentElement.classList.add('is-loaded');
   startScroll();
-  intro?.play();
+  // a slow device has already waited for the page: it is shown whole, the letter-by-letter intro is skipped
+  if (intro) { if (quick) showIntro(intro); else intro.play(); }
   first = false;
 }
 

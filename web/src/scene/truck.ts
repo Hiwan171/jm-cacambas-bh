@@ -10,6 +10,7 @@ import { createLoad } from './load';
 import { createPhotos } from './photos';
 import { createShop, ZF, type Shop } from './shop';
 import { loadModel, sharedLoader } from './models';
+import { modelUrl } from './bytes';
 import { createCity, rubbleCanvas, type City } from './city';
 import { SVC } from './svc';
 
@@ -37,6 +38,9 @@ export const RIG = {
 export type SceneState = {
   p: number; // scroll progress through the delivery 0..1
   q: number; // carga mode: scroll progress through the loading 0..1
+  sort: number; // carga: the sorting, the camera squares up on the loaded caçamba 0..1 (set by the page)
+  leave: number; // carga: the truck drives off (set by the page, as the next section is built over the frame) 0..1
+  jolt: number; // carga: the caçamba knocked by a rejected item (signed, decays; set by the page)
   enter: number; // intro drive-in 0..1
   d: number; // Diferencial: the far side being painted 0..1 (after p = 1)
   f: number; // finale: the gallery's photos fall in, the caçamba is delivered at your door 0..1
@@ -55,19 +59,13 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// Phases of the delivery (scroll progress)
-// Finale (mode 'final', motion/finale.ts): progress f through the last section
-export const FIN = {
-  cards: (i: number): [number, number] => [0.04 + i * 0.045, 0.17 + i * 0.045], // each photo's fall (after the veil)
-  crane: [0.36, 0.52] as [number, number], // top-down → over the loaded truck
-  deliver: [0.52, 0.84] as [number, number], // p 0 → P_DELIVERED
-  close: [0.8, 0.95] as [number, number], // in front of the caçamba's painted side
-};
+import { FIN } from './fin'; // the finale's windows (mode 'final')
 const P_DELIVERED = 0.76; // the truck has left (PHASE.drive ends)
 
 import { NIGHT, BUILD } from './night';
 export { NIGHT };
 
+// Phases of the delivery (scroll progress)
 export const PHASE = {
   legsDown: [0.04, 0.14],
   swing: [0.14, 0.5],
@@ -143,7 +141,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   // parsed once for the whole page (scene/models.ts), each scene its own clone
   const loader = sharedLoader();
   const names = ['body', 'arms', 'leg', 'wheel', 'dual', 'cacamba'] as const;
-  const loaded = await Promise.all(names.map((n) => loadModel(`${opts.base}models/${n}.glb`)));
+  const loaded = await Promise.all(names.map((n) => loadModel(modelUrl(opts.base, n))));
   await breathe();
   const parts = Object.fromEntries(names.map((n, i) => [n, loaded[i].scene])) as Record<(typeof names)[number], THREE.Group>;
   for (const g of Object.values(parts)) {
@@ -301,7 +299,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   let swingVel = 0;
   let swingAng = 0;
 
-  const state: SceneState = { p: 0, q: 0, enter: 1, d: 0, f: 0, h: 0, b: 1, s: 0, hour: 19.5, minute: 30, flip: 0, t: 0, mx: 0, my: 0 };
+  const state: SceneState = { p: 0, q: 0, sort: 0, leave: 0, jolt: 0, enter: 1, d: 0, f: 0, h: 0, b: 1, s: 0, hour: 19.5, minute: 30, flip: 0, t: 0, mx: 0, my: 0 };
   const photos = fin ? createPhotos(scene, cacRoot, cSize, renderer) : null;
   if (fin) portal.visible = false;
   // ---- night: the shop, the street, the truck's headlights and hazard lights
@@ -340,7 +338,6 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     stops: [0, -9.5, -19],
     waves: [[0.08, 0.28], [0.4, 0.58], [0.7, 0.86]] as [number, number][],
     drives: [[0.3, 0.38], [0.6, 0.68]] as [number, number][],
-    exit: [0.88, 0.98] as [number, number],
   };
   const load = carga ? createLoad(cacRoot, cSize, CARGA.waves) : null;
   if (carga) {
@@ -377,23 +374,26 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   }
 
   function updateCarga() {
-    const { q, enter, t, mx, my } = state;
+    const { q, enter, t, mx, my, sort, leave, jolt } = state;
     const io = (r: [number, number]) => inOut(range(q, r[0], r[1]));
     const [s0, s1, s2] = CARGA.stops;
-    const drove = s0 + (s1 - s0) * io(CARGA.drives[0]) + (s2 - s1) * io(CARGA.drives[1]) + (-62 - s2) * io(CARGA.exit);
+    // it leaves only after the sorting, when the next section is being built over the frame (it is the truck that
+    // drives into the Zona Hipercentral)
+    const drove = s0 + (s1 - s0) * io(CARGA.drives[0]) + (s2 - s1) * io(CARGA.drives[1]) + (-62 - s2) * inOut(leave);
     truck.position.x = drove + (1 - enter) * 34;
     for (const w of wheels) w.rotation.z = truck.position.x / rWheel;
 
     // the load, and the springs sitting lower as it grows; a pitch when pulling away and braking
     const fill = load!.update(q);
-    const moving = [CARGA.drives[0], CARGA.drives[1], CARGA.exit].reduce((a, r) => a + Math.sin(range(q, r[0], r[1]) * Math.PI), 0);
+    const moving = [CARGA.drives[0], CARGA.drives[1]].reduce((a, r) => a + Math.sin(range(q, r[0], r[1]) * Math.PI), 0) + Math.sin(leave * Math.PI);
     const idleShake = Math.sin(t * 31) * 0.0012 + Math.sin(t * 17.3) * 0.0008;
     chassis.position.y = bodyY - fill * 0.05 + idleShake;
     chassis.rotation.z = -moving * 0.006 + (enter < 1 ? Math.sin(enter * Math.PI) * 0.006 : 0);
     for (const l of legs) l.position.y = legUpY;
     armPivot.rotation.z = RIG.thetaTransport;
-    cacRoot.position.set(truck.position.x + carryX, restOnBedY + (chassis.position.y - bodyY), 0);
-    cacRoot.rotation.z = 0;
+    // knocked by a rejected item hitting the rim: a hop and a rock
+    cacRoot.position.set(truck.position.x + carryX, restOnBedY + (chassis.position.y - bodyY) + Math.abs(jolt) * 0.07, 0);
+    cacRoot.rotation.z = jolt * 0.022;
 
     // camera: follows the truck between stops, a different angle at each; stays when it leaves
     const lookX = Math.min(s0, Math.max(s2, drove)) + carryX * (opts.mobile ? 0.3 : 0.7);
@@ -402,21 +402,39 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
       new THREE.Vector3(-7.5, 7.6, 11),
       new THREE.Vector3(8, 9, 13.5),
       new THREE.Vector3(-2.5, 12.5, 11),
-      new THREE.Vector3(-5, 5.2, 16),
     ];
-    const ks = [[0, 0.1], [0.3, 0.4], [0.6, 0.7], [0.86, 0.95]];
+    const ks = [[0, 0.1], [0.3, 0.4], [0.6, 0.7]];
     const off = K[0].clone();
     ks.forEach((r, i) => off.lerp(K[i + 1], smooth(range(q, r[0], r[1]))));
+    // the sorting: square in front of the loaded caçamba, a little above it (the load shows over the rim), centred
+    const sk = smooth(sort);
+    if (sk > 0) off.lerp(opts.mobile ? SORT_CAM_M : SORT_CAM, sk);
     const fit = opts.mobile ? 2.45 : Math.max(1.38, 2.1 / aspect);
-    camLook.set(lookX, 1.7, 0);
+    camLook.set(lerp(lookX, s2 + carryX, sk), lerp(1.7, restOnBedY, sk), 0);
     camPos.copy(off).multiplyScalar(fit).add(camLook);
     camPos.x += mx * 1.4 + Math.sin(t * 0.25) * 0.25;
     camPos.y += -my * 0.7 + Math.sin(t * 0.33) * 0.1;
     camera.position.copy(camPos);
     camera.lookAt(camLook);
+    cargaOffset(sk);
     sunTarget.position.set(camLook.x, 0, 0);
     sun.position.set(camLook.x - 8, 16, 10);
   }
+  // the frame's offset: the truck right of the text column (desktop) / high above the text (phones) while loading;
+  // for the sorting the caçamba comes to the middle, under the title (and over the rejected items on phones)
+  let offMemo = '';
+  function cargaOffset(sk: number) {
+    const w = viewW, h = viewH;
+    const ox = opts.mobile ? 0 : -w * 0.2 * (1 - sk);
+    const oy = opts.mobile ? lerp(h * 0.12, h * SORT_OY_M, sk) : h * SORT_OY * sk;
+    const key = `${w}|${h}|${ox.toFixed(1)}|${oy.toFixed(1)}`;
+    if (key === offMemo) return;
+    offMemo = key;
+    camera.setViewOffset(w, h, ox, oy, w, h);
+    camera.updateProjectionMatrix();
+  }
+  const SORT_OY = 0.055, SORT_OY_M = 0.17;
+  const SORT_CAM = new THREE.Vector3(-3, 7.8, 18.5), SORT_CAM_M = new THREE.Vector3(-1.6, 7, 16.5);
   const camPos = new THREE.Vector3();
   let orbit = 0; // 0 → 1: the camera goes round to the caçamba's far side (end of the hero)
   // the frame's half height when parked in front of the far side. Phones: the side spans ~94% of the width.
@@ -429,7 +447,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   }
   // where the parked side's centre sits on the screen (0 top … 1 bottom)
   const parkY = () => (opts.mobile ? 0.38 : viewH < 700 ? 0.36 : 0.4);
-  let viewH = 900;
+  let viewH = 900, viewW = 1440;
   const camLook = new THREE.Vector3();
   let aspect = 1;
 
@@ -500,7 +518,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     const m = opts.mobile;
     const fit = m ? Math.max(1, 0.62 / aspect) : Math.max(1, 1.6 / aspect);
     const crane = inOut(range(f, FIN.crane[0], FIN.crane[1]));
-    const dl = smooth(range(f, FIN.deliver[0], FIN.deliver[1] - 0.06));
+    const dl = smooth(range(f, FIN.deliver[0], FIN.deliver[1] - (FIN.deliver[1] - FIN.deliver[0]) * 0.19));
     const close = inOut(range(f, FIN.close[0], FIN.close[1]));
     // 2 → 3: over the loaded truck, then on the delivery
     const lookA = tmpA.set(carryX + (m ? 0.6 : 1.2), m ? 2.4 : 2.0, 0);
@@ -539,6 +557,7 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   // Both are fitted into the free part of the screen (frame, fractions of the canvas: measured by the page from
   // its head, its notice card and its bottom bar), so at any size the shop has its room and the text its own.
   let frame = { l: 0.05, t: 0.1, r: 0.95, b: 0.9 };
+  let wallOn = false; // the rule is a poster on the wall left of the shop (desktop): the final view takes it in
   const fitInto = (x0: number, x1: number, y0: number, y1: number, look: THREE.Vector3, pos: THREE.Vector3, lift: number) => {
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * aspect;
     const fw = Math.max(0.2, frame.r - frame.l), fh = Math.max(0.2, frame.b - frame.t);
@@ -556,7 +575,9 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     // the clock (whole) to the door's right jamb; the sill (and the padlock under it) to the box
     // phones (the width decides there): the sign band too, so the head never sits on the painted name
     const top = opts.mobile ? s0.bounds.top + 0.15 : s0.open.top + 0.75; // desktop: the door's box whole
-    fitInto(s0.clock.x - 0.62, s0.open.cx + s0.open.w / 2 + 0.22, s0.open.bottom - 0.3, top, look, pos, 0.1);
+    // the rule's poster on the wall (desktop): from its left edge
+    const x0 = wallOn ? Math.min(s0.clock.x - 0.62, s0.wall.c.x - s0.wall.w / 2 - 0.35) : s0.clock.x - 0.62;
+    fitInto(x0, s0.open.cx + s0.open.w / 2 + 0.22, s0.open.bottom - 0.3, top, look, pos, 0.1);
   };
   function cameraNight(h: number, bld: number) {
     const s0 = shop!;
@@ -910,12 +931,11 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
 
   function resize(w: number, h: number) {
     aspect = w / h;
-    viewH = h;
+    viewH = h; viewW = w;
     renderer.setSize(w, h, false);
     camera.aspect = aspect;
-    // carga: the truck sits right of the text column on desktop, high above the text on phones
-    if (carga) camera.setViewOffset(w, h, opts.mobile ? 0 : -w * 0.2, opts.mobile ? h * 0.12 : 0, w, h);
     camera.updateProjectionMatrix();
+    if (carga) { offMemo = ''; cargaOffset(smooth(state.sort)); }
   }
 
   function render() {
@@ -980,6 +1000,11 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
   function project(x: number, y: number, z: number, w: number, h: number) {
     v.set(x, y, z).project(camera);
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, z: v.z };
+  }
+  /** Carga: the loaded caçamba's rim, its four top corners on the screen (front left/right, back left/right). */
+  function cargaRim(w: number, h: number) {
+    const c = cacRoot.position, X = cSize.x / 2, Y = c.y + cSize.y / 2, Z = cSize.z / 2;
+    return { fl: project(c.x - X, Y, Z, w, h), fr: project(c.x + X, Y, Z, w, h), bl: project(c.x - X, Y, -Z, w, h), br: project(c.x + X, Y, -Z, w, h) };
   }
   /** The landed caçamba's screen rect (for the DOM annotations and the blue takeover). */
   function cacambaRect(w: number, h: number) {
@@ -1081,10 +1106,17 @@ export async function createTruckScene(canvas: HTMLCanvasElement, opts: { mobile
     return [project(c.x - nw / 2, c.y + nh / 2, c.z, w, h), project(c.x + nw / 2, c.y + nh / 2, c.z, w, h), project(c.x + nw / 2, c.y - nh / 2, c.z, w, h), project(c.x - nw / 2, c.y - nh / 2, c.z, w, h)];
   }
 
-  /** Night: the free part of the screen for the shop's frames (fractions of the canvas). */
-  function setFrame(f: { l: number; t: number; r: number; b: number }) { frame = f; }
+  /** Night: the rule's poster on the left wall (TL, TR, BR, BL), with the camera as it is now. */
+  function wallQuad(w: number, h: number) {
+    if (!shop) return null;
+    const { c, w: nw, h: nh } = shop.wall;
+    return [project(c.x - nw / 2, c.y + nh / 2, c.z, w, h), project(c.x + nw / 2, c.y + nh / 2, c.z, w, h), project(c.x + nw / 2, c.y - nh / 2, c.z, w, h), project(c.x - nw / 2, c.y - nh / 2, c.z, w, h)];
+  }
 
-  return { state, render, resize, project, cacambaRect, farLayout, dispose, landed, cSize, finHandoff, sideNumberRect, warm, shop, projectFinal, noticeQuad, setFrame, loadServices };
+  /** Night: the free part of the screen for the shop's frames (fractions of the canvas); wall: the poster too. */
+  function setFrame(f: { l: number; t: number; r: number; b: number }, wall = false) { frame = f; wallOn = wall; }
+
+  return { state, render, resize, project, cargaRim, cacambaRect, farLayout, dispose, landed, cSize, finHandoff, sideNumberRect, warm, shop, projectFinal, noticeQuad, wallQuad, setFrame, loadServices };
 }
 
 export type TruckScene = Awaited<ReturnType<typeof createTruckScene>>;

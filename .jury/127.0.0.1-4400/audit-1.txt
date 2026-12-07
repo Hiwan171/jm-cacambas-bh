@@ -1,0 +1,8 @@
+WARN  /                             sentence repeated 2x: "A JM nunca envia links de terceiros: confirme os dados antes de pagar."
+WARN  /                             sentence repeated 2x: "Lamentamos os transtornos causados por terceiros."
+WARN  /contato/                     sentence repeated 2x: "A JM nunca envia links de terceiros: confirme os dados antes de pagar."
+WARN  /contato/                     sentence repeated 2x: "Lamentamos os transtornos causados por terceiros."
+
+5 pages crawled from http://127.0.0.1:4400/
+heaviest page /: ~891 KB | html 25 | JS 91 (gz) | CSS 20 (gz) | fonts 124 | images 632
+0 FAIL, 4 WARN

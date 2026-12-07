@@ -4,11 +4,11 @@ import Diferencial from '../components/Diferencial.astro';
 import Galeria from '../components/Galeria.astro';
 import { empresa } from '../data/site';
 ---
-<Base footAbout={false} title="A Empresa" description="A JM Caçambas BH é especializada em locação de caçambas em Belo Horizonte MG. Equipe qualificada, anos de mercado e caçambas padrão de 5 m³.">
+<Base footAbout={false} title="A Empresa" description="Caçambas estacionárias de 5 m³ em Belo Horizonte MG para entulho, madeira e poda, com descarte em local legalizado. Pedido pelo WhatsApp, pagamento via pix na entrega.">
   <section class="page-head wrap grid" data-tone="concreto">
     <p class="plaqueta page-head__kicker" data-reveal="fade" data-intro>{empresa.kicker}</p>
     <h1 class="stencil page-head__title" data-split="chars" data-intro>{empresa.title}</h1>
-    <p class="page-head__text" data-split="lines" data-intro data-delay="0.2">A JM <strong>Caçambas BH</strong> é especializada em locação de <strong>Caçambas em Belo Horizonte</strong> MG. Solicite sua Caçamba online.</p>
+    <p class="page-head__text" data-split="lines" data-intro data-delay="0.2">A JM <strong>Caçambas BH</strong> loca <strong>caçambas estacionárias de 5 m³</strong> em Belo Horizonte MG para entulho, madeira e poda, e deposita tudo em local legalizado. Peça a sua pelo WhatsApp.</p>
   </section>
   <Diferencial />
   <Galeria link={false} />

@@ -12,7 +12,7 @@ const staggers = { lines: 0.08, words: 0.035, chars: 0.03 } as const;
 function splitTween(el: HTMLElement, isIntro: boolean) {
   const type = (el.dataset.split || 'lines') as keyof typeof durations;
   const delay = parseFloat(el.dataset.delay || '0');
-  const s = { tween: undefined as gsap.core.Tween | undefined, done: false, requested: false };
+  const s = { tween: undefined as gsap.core.Tween | undefined, done: false, requested: false, instant: false };
   SplitText.create(el, {
     type: type === 'lines' ? 'lines' : `lines,${type}`,
     mask: 'lines',
@@ -32,10 +32,15 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
         onComplete: () => { s.done = true; },
         scrollTrigger: isIntro ? undefined : { trigger: el, start: 'top 88%', once: true },
       });
+      if (s.instant) s.tween.progress(1);
       return s.tween;
     },
   });
-  return () => { s.requested = true; s.tween?.play(); };
+  return (instant = false) => {
+    s.requested = true;
+    s.instant = instant;
+    if (instant) s.tween?.progress(1); else s.tween?.play();
+  };
 }
 
 function blockTween(el: HTMLElement, paused: boolean) {
@@ -61,19 +66,30 @@ function blockTween(el: HTMLElement, paused: boolean) {
   });
 }
 
+// per intro timeline: what shows its elements at once, finished (see showIntro)
+const finishers = new WeakMap<gsap.core.Timeline, (() => void)[]>();
+
+/** The intro's elements shown at once, in their final state (a slow device has already waited long enough). */
+export function showIntro(intro: gsap.core.Timeline) {
+  intro.progress(1); // its own callbacks (hero.ts starts the 3D from one)
+  finishers.get(intro)?.forEach((f) => f());
+}
+
 export function initReveals(root: ParentNode = document) {
   const intro = gsap.timeline({ paused: true });
+  const fin: (() => void)[] = [];
+  finishers.set(intro, fin);
   if (prefersReducedMotion()) return intro;
 
   root.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
     const isIntro = el.hasAttribute('data-intro');
     const play = splitTween(el, isIntro);
-    if (isIntro) intro.add(play, 0);
+    if (isIntro) { intro.add(() => play(), 0); fin.push(() => play(true)); }
   });
   root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
     const isIntro = el.hasAttribute('data-intro');
     const t = blockTween(el, isIntro);
-    if (isIntro) intro.add(() => t.play(), 0);
+    if (isIntro) { intro.add(() => t.play(), 0); fin.push(() => t.progress(1)); }
   });
   root.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
     const amount = parseFloat(el.dataset.parallax || '0.15');

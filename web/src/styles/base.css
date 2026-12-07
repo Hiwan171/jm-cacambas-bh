@@ -91,16 +91,17 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 767px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* ============ LINKS & BUTTONS ============ */
-/* letter roll: nav + button labels */
+/* letter roll: nav + button labels. The second copy is generated (data-t), so the label is in the markup once;
+   its alternative text is empty, so assistive tech reads the label once too */
 .roll { display: inline-grid; overflow: clip; vertical-align: top; }
-.roll > span { grid-area: 1 / 1; transition: translate 0.5s var(--e-out); }
-.roll > span + span { translate: 0 105%; }
+.roll > span, .roll::after { grid-area: 1 / 1; transition: translate 0.5s var(--e-out); }
+.roll::after { content: attr(data-t); content: attr(data-t) / ''; translate: 0 105%; }
 @media (hover: hover) {
   a:hover > .roll > span, button:hover > .roll > span, .roll:hover > span { translate: 0 -105%; }
-  a:hover > .roll > span + span, button:hover > .roll > span + span, .roll:hover > span + span { translate: 0 0; }
+  a:hover > .roll::after, button:hover > .roll::after, .roll:hover::after { translate: 0 0; }
 }
 a:focus-visible > .roll > span, button:focus-visible > .roll > span { translate: 0 -105%; }
-a:focus-visible > .roll > span + span, button:focus-visible > .roll > span + span { translate: 0 0; }
+a:focus-visible > .roll::after, button:focus-visible > .roll::after { translate: 0 0; }
 
 /* chamfered button: the caçamba profile; paint floods up from the bottom */
 .btn {
@@ -147,8 +148,8 @@ a:focus-visible > .roll > span + span, button:focus-visible > .roll > span + spa
 .util:focus-visible { text-decoration-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
-  .roll > span { transition: none; translate: none !important; }
-  .roll > span + span { visibility: hidden; }
+  .roll > span, .roll::after { transition: none; translate: none !important; }
+  .roll::after { visibility: hidden; }
   a:focus-visible > .roll, button:focus-visible > .roll { text-decoration: underline; text-underline-offset: 0.2em; }
   .btn::before { transition: none; }
 }
@@ -171,6 +172,18 @@ a:focus-visible > .roll > span + span, button:focus-visible > .roll > span + spa
 .site-header > * { pointer-events: auto; }
 html.frame-away .site-header { translate: 0 -130%; }
 html[data-head='azul'], html[data-head='asfalto'], html[data-head='vermelho'] { --head-fg: var(--branco); }
+/* once the page has scrolled, the header sits on a band of the colour of the section under it (data-head), so the
+   logo and the button never lie over text; it leaves and comes back with the header (frame-away) */
+html { --head-bg: var(--concreto); }
+html[data-head='azul'] { --head-bg: var(--azul); }
+html[data-head='asfalto'] { --head-bg: var(--asfalto); }
+html[data-head='vermelho'] { --head-bg: var(--vermelho); }
+.site-header::before {
+  content: ''; position: absolute; inset: 0 0 -1.25rem 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--head-bg) calc(100% - 1.25rem), transparent);
+  opacity: 0; transition: opacity 0.4s var(--e-out);
+}
+html.is-scrolled .site-header::before { opacity: 1; }
 .brand { display: inline-flex; align-items: center; color: inherit; }
 .brand__logo { display: block; height: clamp(2.6rem, 2rem + 1.3vw, 3.4rem); width: auto; overflow: visible; transition: translate 0.5s var(--e-carga); }
 @media (hover: hover) { .brand:hover .brand__logo { translate: 0 3px; } }
@@ -260,7 +273,7 @@ html[data-head='azul'] .head-cta, html[data-head='asfalto'] .head-cta, html[data
 .loader__fill { transform-origin: 50% 100%; transform: scaleY(0); }
 .loader__count { font-family: var(--f-display); font-weight: 850; font-size: clamp(3rem, 8vw, 6rem); line-height: 0.85; font-variant-numeric: tabular-nums; text-transform: uppercase; }
 .loader__label { margin-top: -1.25rem; }
-html:not(.js) #loader, #loader[hidden] { display: none; }
+html:not(.js) #loader, html.no-loader #loader, #loader[hidden] { display: none; }
 
 /* ============ CURTAIN (page transition): a caçamba carried past the camera ============ */
 #curtain { position: fixed; inset: 0; z-index: var(--z-curtain); pointer-events: none; visibility: hidden; overflow: hidden; }
@@ -296,9 +309,9 @@ html.has-cursor select { cursor: default !important; }
   transition: width 0.45s var(--e-carga), height 0.45s var(--e-carga), margin 0.45s var(--e-carga);
 }
 .cursor__ring polygon { fill: transparent; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill 0.3s, stroke 0.3s; }
-.cursor[data-state='link'] .cursor__ring { width: 62px; height: 45px; margin: -22.5px 0 0 -31px; }
+.cursor[data-state='link'] .cursor__ring { width: var(--rw, 62px); height: var(--rh, 45px); margin: calc(var(--rh, 45px) / -2) 0 0 calc(var(--rw, 62px) / -2); }
 .cursor[data-state='link'] .cursor__dot { opacity: 0; }
-/* the label hangs below-right of the pointer, so it never covers the text being pointed at */
+/* the label docks beside the link it is about (motion/cursor.ts), so it never covers the text being pointed at */
 .cursor[data-state='label'] .cursor__ring { width: 104px; height: 36px; margin: 16px 0 0 10px; mix-blend-mode: normal; }
 .cursor[data-state='label'] .cursor__ring polygon { fill: var(--amarelo); stroke: var(--asfalto); }
 .cursor__label {

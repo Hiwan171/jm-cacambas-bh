@@ -4,6 +4,7 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { modelFile, releaseModelFile } from './bytes';
 
 let loader: GLTFLoader | null = null;
 const cache = new Map<string, Promise<GLTF>>();
@@ -15,7 +16,12 @@ export function sharedLoader() {
 
 /** The model's scene, cloned (the parse is shared). */
 export async function loadModel(url: string) {
-  if (!cache.has(url)) cache.set(url, sharedLoader().loadAsync(url));
+  if (!cache.has(url)) {
+    const dir = url.slice(0, url.lastIndexOf('/') + 1);
+    cache.set(url, modelFile(url)
+      .then((b) => sharedLoader().parseAsync(b, dir))
+      .then((g) => { releaseModelFile(url); return g; }));
+  }
   const g = await cache.get(url)!;
   return { scene: g.scene.clone(true) };
 }

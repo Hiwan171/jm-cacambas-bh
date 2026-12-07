@@ -18,6 +18,16 @@ const labelOf = (el: Element) => {
   return '';
 };
 
+// what the trapezoid opens around: the link's content (its text, its logo), not its box, which can be much wider
+const range = typeof document !== 'undefined' ? document.createRange() : null;
+const snapRect = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  if (!range) return box;
+  range.selectNodeContents(el);
+  const c = range.getBoundingClientRect();
+  return c.width > 4 && c.height > 4 && c.width < box.width - 8 ? c : box;
+};
+
 let started = false;
 export function startCursor() {
   if (started || prefersReducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -45,6 +55,10 @@ export function startCursor() {
   const pos = { x: innerWidth / 2, y: innerHeight / 2 }, lag = { ...pos };
   let seen = false;
   let magnet: HTMLElement | null = null;
+  // the link a label is about: the tag docks beside it, never over it (a phone number stays readable)
+  let anchor: Element | null = null;
+  // a small link or control the trapezoid opens around (sized and centred on it, pulled a little to the pointer)
+  let snap: Element | null = null;
 
   addEventListener('pointermove', (e) => {
     pos.x = e.clientX; pos.y = e.clientY;
@@ -64,6 +78,17 @@ export function startCursor() {
     const text = hit ? labelOf(hit) : '';
     root.dataset.state = text ? 'label' : hit ? 'link' : '';
     label.textContent = text;
+    anchor = text ? hit : null;
+    snap = null;
+    if (hit && !text) {
+      const r = hit.getBoundingClientRect();
+      if (r.width > 0 && r.width <= 360 && r.height <= 140) snap = hit;
+    }
+    if (snap) {
+      const r = snapRect(snap);
+      root.style.setProperty('--rw', `${Math.round(r.width + 22)}px`);
+      root.style.setProperty('--rh', `${Math.round(r.height + 16)}px`);
+    } else { root.style.removeProperty('--rw'); root.style.removeProperty('--rh'); }
     const m = hit?.closest<HTMLElement>('.btn, .menu-btn') ?? null;
     if (m !== magnet) {
       if (magnet) gsap.to(magnet, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
@@ -89,13 +114,27 @@ export function startCursor() {
 
   gsap.ticker.add(() => {
     const k = 1 - Math.pow(0.78, gsap.ticker.deltaRatio());
-    lag.x += (pos.x - lag.x) * k;
-    lag.y += (pos.y - lag.y) * k;
+    // the tag (CSS: 104x36, at +10,+16 from its point) docks beside the link, centred on its line, so it never
+    // covers the link's text or the one above or below it: on the right, else on the left, else under it
+    let tx = pos.x, ty = pos.y;
+    if (anchor) {
+      const r = anchor.getBoundingClientRect();
+      const cy = r.top + r.height / 2 - 34;
+      if (r.right + 14 + 104 <= innerWidth - 8) { tx = r.right + 4; ty = cy; }
+      else if (r.left - 14 - 104 >= 8) { tx = r.left - 128; ty = cy; }
+      else ty = Math.max(pos.y, r.bottom - 10);
+    } else if (snap) {
+      const r = snapRect(snap);
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      tx = cx + (pos.x - cx) * 0.12; ty = cy + (pos.y - cy) * 0.12;
+    }
+    lag.x += (tx - lag.x) * k;
+    lag.y += (ty - lag.y) * k;
     dot.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
     ring.style.transform = `translate3d(${lag.x.toFixed(1)}px, ${lag.y.toFixed(1)}px, 0)`;
     label.style.transform = `translate3d(${lag.x.toFixed(1)}px, ${lag.y.toFixed(1)}px, 0)`;
   });
 
   // page changes: forget the hovered state
-  onPage(() => () => { root.dataset.state = ''; if (magnet) { magnet.style.transform = ''; magnet = null; } });
+  onPage(() => () => { root.dataset.state = ''; anchor = null; snap = null; if (magnet) { magnet.style.transform = ''; magnet = null; } });
 }

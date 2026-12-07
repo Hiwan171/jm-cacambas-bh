@@ -6,14 +6,9 @@ import { startIdle } from './idle';
 import { startHero } from './hero';
 import { startUi } from './ui';
 import { startRail } from './rail';
-import { startCarga } from './carga';
-import { startGallery } from './gallery';
-import { startHiper } from './hiper';
-import { startComunicado } from './comunicado';
-import { startFinale } from './finale';
 import { startDiferencial } from './diferencial';
 import { startCursor } from './cursor';
-import { startWater } from './water';
+import { whenSettled, whenLoaded, prefetchModels } from './preload';
 
 export function setupMotion() {
   // loader: the caçamba fills, 0,0 → 5,0 m³
@@ -43,23 +38,39 @@ export function setupMotion() {
 
   startIdle();
   startCursor();
-  startWater();
   startHero();
   startDiferencial();
   startUi();
   startRail();
-  startCarga();
-  startGallery();
-  startHiper();
-  startComunicado();
-  startFinale();
+  // the sections further down: fetched now, started once the loader has gone (none of them is on the first screen)
+  const lower = import('./lower');
+  void Promise.all([lower, whenLoaded()]).then(([m]) => {
+    m.startLower();
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  });
 
   // the fixed frame steps aside while scrolling down, returns on scroll up
   let last = 0;
   onScroll(({ y }) => {
+    document.documentElement.classList.toggle('is-scrolled', y > 60);
     if (Math.abs(y - last) < 4) return;
     document.documentElement.classList.toggle('frame-away', y > 200 && y > last);
     last = y;
+  });
+
+  // photos and models further down are fetched once the first screen has settled: lazy loading alone leaves blank
+  // frames to a visitor who scrolls fast (the gallery's band, the material cards, a 3D stage over a slow link)
+  onPage(() => {
+    let off = false;
+    whenSettled(1500).then(() => {
+      if (off) return;
+      document.documentElement.classList.add('is-settled'); // the 3D stages' posters may load now
+      document.querySelectorAll<HTMLImageElement>('main img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      // and the 3D models, bytes only (each scene is still built when its section comes near)
+      void prefetchModels(import.meta.env.BASE_URL);
+    });
+    return () => { off = true; };
   });
 
   // header ink follows the section under it
@@ -68,7 +79,7 @@ export function setupMotion() {
     const triggers = [...document.querySelectorAll<HTMLElement>('main [data-tone], footer[data-tone]')]
       .filter((el) => !el.hasAttribute('data-hero'))
       .map((el) => ScrollTrigger.create({
-        trigger: el, start: 'top 36px', end: 'bottom 36px',
+        trigger: el, start: 'top 36px', end: 'bottom 36px', refreshPriority: -1, // after the sections' pins (some start later)
         onToggle: (s) => { if (s.isActive) html.dataset.head = el.dataset.tone; },
       }));
     return () => triggers.forEach((t) => t.kill());

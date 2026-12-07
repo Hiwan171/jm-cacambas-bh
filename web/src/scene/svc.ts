@@ -4,8 +4,8 @@
 // 01 it is delivered at a house being renovated, 02 it stands there while the days pass and the rubble comes down
 // the chute, 03 the truck takes it, full, to a licensed recycling yard and tips it out.
 export const SVC = {
-  svh: 580, // the section's length (svh; its first screen overlaps the Diferencial's last); phones: svhMobile
-  svhMobile: 540,
+  svh: 540, // the section's length (svh; its first screen overlaps the Diferencial's last; CSS --svc-h); phones: svhMobile
+  svhMobile: 470,
   pick1: [0.03, 0.15] as [number, number], // backs up, hoists the Diferencial's caçamba onto the bed
   drive1: [0.15, 0.27] as [number, number], // the street spreads out from under it, the house rises, the world goes by
   deliver1: [0.27, 0.38] as [number, number], // sets it down in front of the house, drives off

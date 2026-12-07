@@ -12,6 +12,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, prefersReducedMotion, isMobile } from '../engine';
 import { idle } from './idle';
 import type { TruckScene } from '../scene/truck';
+import { FIN } from '../scene/fin';
 import type { PhotoSource } from '../scene/photos';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,12 +21,12 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const range = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 const smooth = (t: number) => { const x = clamp01(t); return x * x * (3 - 2 * x); };
 
-// narration (f windows; the delivery maps p 0 → 0.76 onto f 0.52 → 0.84, see FIN in scene/truck.ts)
-const atP = (p: number) => 0.52 + (0.32 * p) / 0.76;
+// narration (f windows; the delivery maps p 0 → 0.76 onto FIN.deliver, see scene/truck.ts)
+const atP = (p: number) => FIN.deliver[0] + ((FIN.deliver[1] - FIN.deliver[0]) * p) / 0.76;
 const STEPS: [number, string][] = [
   [0, 'Role para carregar'],
   [0.03, 'Carregando a caçamba'],
-  [0.36, 'Caçamba cheia'],
+  [FIN.crane[0], 'Caçamba cheia'],
   [atP(0.04), 'Patolas no chão'],
   [atP(0.14), 'A caminho da sua porta'],
   [atP(0.5), 'Entregue na sua porta'],
@@ -98,8 +99,9 @@ export function startFinale() {
   onPage(() => {
     const root = document.querySelector<HTMLElement>('[data-cta]');
     const gal = document.querySelector<HTMLElement>('[data-gal]');
-    // only right after the gallery in its 3D (carousel) mode
-    if (!root || !gal || gal.dataset.carousel !== 'on') return;
+    // only right after the gallery in its 3D (carousel) mode, and only on the home: it closes the story the hero opens
+    // (on A empresa it was eleven screens of the home's own ending again; there the plain contact block follows)
+    if (!root || !gal || gal.dataset.carousel !== 'on' || !document.querySelector('[data-hero]')) return;
     for (let n = gal.nextElementSibling; n; n = n.nextElementSibling) if (n.matches('section, [data-tone]')) return; // the last section
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (prefersReducedMotion() || saveData || !webglOK()) return;
@@ -116,7 +118,7 @@ export function startFinale() {
     const mobile = isMobile();
     root.dataset.fin = 'on';
     stage.dataset.tone = 'concreto';
-    const Z = () => Math.round(innerHeight * (mobile ? 3.6 : 4.2)); // the length of the scene (scroll)
+    const Z = () => Math.round(innerHeight * (mobile ? 2.3 : 2.7)); // the length of the scene (scroll)
     const setZ = () => root.style.setProperty('--fz', `${Z()}px`);
     setZ();
 
@@ -132,19 +134,28 @@ export function startFinale() {
       onUpdate: (s) => { target = s.progress; },
     });
     const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
+    let asked = false;
     const load = () => {
-      import('../scene/truck')
+      if (asked) return;
+      asked = true;
+      return import('../scene/truck')
         .then((m) => m.createTruckScene(canvas, { mobile, base: import.meta.env.BASE_URL, mode: 'final' }))
         .then((s) => {
           if (dead) { s.dispose(); return; }
-          scene = s;
-          scene.resize(w, h);
-          return s.warm(); // shaders and textures ready before the handoff
+          s.resize(w, h);
+          // shaders and textures ready before the handoff; until then the stage shows the poster, never an empty clear
+          return s.warm().then(() => {
+            if (dead) { s.dispose(); return; }
+            scene = s;
+            scene.resize(w, h);
+            canvas.classList.add('is-ready');
+          });
         })
         .catch(() => { teardown(); ScrollTrigger.refresh(); });
     };
-    // the scene loads while the gallery plays, so it is there when its grid settles
-    const pre = ScrollTrigger.create({ trigger: gal, start: 'top bottom', once: true, onEnter: load });
+    // the scene loads (and its shaders compile) from a screen and a half before the gallery, so it is there when the
+    // grid settles: the gallery is short now and alone would not give it time on a slow phone
+    const pre = ScrollTrigger.create({ trigger: gal, start: 'top bottom+=150%', once: true, onEnter: load });
     ScrollTrigger.addEventListener('refreshInit', setZ);
     ScrollTrigger.refresh();
 
@@ -199,9 +210,9 @@ export function startFinale() {
       let label = STEPS[0][1];
       for (const [at, l] of STEPS) if (F >= at) label = l;
       if (label !== lastStep) { step.textContent = label; lastStep = label; }
-      const sv = 1 - range(F, 0.84, 0.88);
+      const sv = 1 - range(F, 0.69, 0.73);
       put('step', sv.toFixed(3), (v) => { step.style.opacity = v; step.style.visibility = +v > 0.01 ? 'visible' : 'hidden'; });
-      const k = smooth(range(F, 0.86, 0.95));
+      const k = smooth(range(F, 0.71, 0.81));
       put('copy', k.toFixed(3), (v) => {
         const x = +v;
         copy.style.visibility = x > 0.01 ? 'visible' : 'hidden';
@@ -222,7 +233,7 @@ export function startFinale() {
       scene.render();
 
       // a call target over the number painted on the caçamba (the fixed line)
-      if (F > 0.9) {
+      if (F > 0.77) {
         const n = scene.sideNumberRect(w, h);
         call.style.visibility = 'visible';
         call.style.transform = `translate3d(${Math.round(n.left)}px, ${Math.round(n.top)}px, 0)`;

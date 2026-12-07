@@ -68,6 +68,7 @@ const jsonLd = {
     <script is:inline>
       document.documentElement.classList.add('js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      try { if (sessionStorage.getItem('jm:loader')) document.documentElement.classList.add('no-loader'); } catch (e) {}
     </script>
     <ClientRouter fallback="swap" />
   </head>

@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+const mail = site.emails[0];
 ---
-<Base title="Política de Privacidade" description="Política de privacidade do site da JM Caçambas BH: como tratamos os dados de quem entra em contato pelo site, WhatsApp e telefone.">
+<Base title="Política de Privacidade" description="Política de privacidade do site da JM Caçambas BH: como tratamos os dados de quem entra em contato pelo site, WhatsApp, telefone e e-mail, conforme a LGPD.">
   <section class="page-head wrap grid" data-tone="concreto">
     <p class="plaqueta page-head__kicker">Institucional</p>
     <h1 class="stencil page-head__title" style="font-size:clamp(3rem,10vw,11rem)" data-split="chars" data-intro>Política de Privacidade</h1>
@@ -9,13 +11,41 @@ import Base from '../layouts/Base.astro';
   <section class="legal wrap" data-tone="concreto" aria-label="Texto da política">
     <div class="grid">
       <div class="legal__body">
-        <p class="legal__flag">Texto provisório: substituir pela política de privacidade oficial da JM Caçambas BH antes da publicação.</p>
-        <h2>Quem somos</h2>
-        <p>JM Caçambas BH, CNPJ 47.667.567/0001-80, Belo Horizonte MG.</p>
-        <h2>Dados que coletamos</h2>
-        <p>Este site não tem formulários. Quando você nos chama pelo WhatsApp, por telefone ou por e-mail, usamos seu nome, telefone e endereço da obra apenas para orçar, entregar e retirar a caçamba.</p>
-        <h2>Contato</h2>
-        <p>Dúvidas sobre seus dados: <a class="link" href="mailto:jmcacambasltda@gmail.com">jmcacambasltda@gmail.com</a>.</p>
+        <p class="legal__meta plaqueta">Atualizada em dezembro de 2026</p>
+        <p>Esta política explica quais dados pessoais a JM Caçambas BH trata quando você usa este site ou fala com a gente, para que eles servem e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD).</p>
+
+        <h2>Quem é o responsável</h2>
+        <p>JM Caçambas BH, CNPJ {site.cnpj}, com sede em Belo Horizonte, MG. Para qualquer assunto sobre os seus dados, escreva para <a class="link" href={`mailto:${mail}`}>{mail}</a>.</p>
+
+        <h2>O que o site coleta</h2>
+        <p>Este site não tem cadastro nem formulário de envio, e não usa cookies de publicidade nem ferramentas de rastreamento ou de estatística. Ele guarda no seu navegador apenas uma marcação técnica, só durante a visita (sessionStorage), para não repetir a animação de abertura a cada página. Essa marcação não identifica você e é apagada quando você fecha a aba.</p>
+        <p>O verificador de golpes (“Verifique antes de pagar”) funciona inteiramente no seu aparelho: o número, a chave Pix, o e-mail ou o site que você digita ali não é enviado à JM nem a ninguém.</p>
+        <p>Como qualquer site, o servidor que o hospeda pode registrar dados técnicos de acesso (endereço IP, data e hora, navegador), usados apenas para segurança e funcionamento.</p>
+
+        <h2>Quando você fala com a gente</h2>
+        <p>Ao chamar a JM pelo WhatsApp, por telefone ou por e-mail, você nos informa dados como nome, telefone, endereço da obra e, quando há emissão de nota, CPF ou CNPJ. Usamos esses dados para:</p>
+        <ul class="legal__list">
+          <li>fazer o orçamento e combinar a entrega e a retirada da caçamba;</li>
+          <li>emitir nota fiscal e cumprir obrigações legais e fiscais;</li>
+          <li>dar atendimento e confirmar pagamentos pelos canais oficiais.</li>
+        </ul>
+        <p>A base legal é a execução do contrato e dos procedimentos que o antecedem (art. 7º, V, da LGPD) e o cumprimento de obrigação legal (art. 7º, II). A JM não vende dados e não os usa para publicidade.</p>
+        <p>As conversas pelo WhatsApp também estão sujeitas à política de privacidade do próprio WhatsApp.</p>
+
+        <h2>Com quem compartilhamos</h2>
+        <p>Somente com quem é necessário para o serviço: a contabilidade, para a emissão de notas, e órgãos públicos quando a lei exigir. Fora disso, os seus dados não são compartilhados.</p>
+
+        <h2>Por quanto tempo guardamos</h2>
+        <p>Pelo tempo necessário para prestar o serviço e, depois, pelo prazo que a legislação fiscal e contábil exigir. Passado esse prazo, os dados são apagados.</p>
+
+        <h2>Seus direitos</h2>
+        <p>Você pode, a qualquer momento, pedir para confirmar se tratamos dados seus, acessá-los, corrigi-los, pedir a exclusão do que não precisamos manter por lei ou tirar dúvidas sobre o uso deles. Basta escrever para <a class="link" href={`mailto:${mail}`}>{mail}</a>. Você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+        <h2>Cuidado com golpes</h2>
+        <p>A JM só atende e só recebe pagamentos pelos canais oficiais publicados neste site, e nunca envia links de terceiros. Na dúvida, ligue para o fixo <a class="link" href={site.phones.fixed.href}>{site.phones.fixed.label}</a>.</p>
+
+        <h2>Mudanças nesta política</h2>
+        <p>Se esta política mudar, a nova versão será publicada nesta página, com a data de atualização.</p>
       </div>
     </div>
   </section>

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadModel } from './models';
+import { modelUrl } from './bytes';
 import { decalOn, weather } from './paint';
 import { hipercentroOpen } from '../data/rules';
 import { BUILD } from './night';
@@ -81,8 +82,9 @@ function drawSignFace(ctx: CanvasRenderingContext2D, W: number, H: number, t: { 
   ctx.textBaseline = 'top';
   ctx.fillText(t.k.toUpperCase(), W * 0.1, H * 0.12);
   ctx.fillStyle = INK;
-  ctx.font = `850 ${Math.round(H * 0.2)}px Stencil, 'Stencil Fallback', sans-serif`;
-  t.title.forEach((l, i) => ctx.fillText(l.toUpperCase(), W * 0.1, H * (0.24 + i * 0.19)));
+  ctx.font = `850 ${Math.round(H * 0.185)}px Stencil, 'Stencil Fallback', sans-serif`;
+  // lines apart enough that the Ç of CAÇAMBA hangs clear of the line under it
+  t.title.forEach((l, i) => ctx.fillText(l.toUpperCase(), W * 0.1, H * (0.23 + i * 0.215)));
   ctx.font = `500 ${Math.round(H * 0.058)}px 'Archivo', 'Arial', sans-serif`;
   const words = t.note.split(' '), lines: string[] = [];
   for (const w of words) { const c = lines[lines.length - 1]; if (c && ctx.measureText(`${c} ${w}`).width < W * 0.74) lines[lines.length - 1] = `${c} ${w}`; else lines.push(w); }
@@ -95,7 +97,7 @@ export async function createShop(scene: THREE.Scene, renderer: THREE.WebGLRender
   renderer.localClippingEnabled = true;
   const names = ['fachada', 'porta', 'caixa-porta', 'placa', 'poste'] as const;
   void loader;
-  const loaded = await Promise.all(names.map((n) => loadModel(`${base}models/${n}.glb`)));
+  const loaded = await Promise.all(names.map((n) => loadModel(modelUrl(base, n))));
   const [fachada, porta, caixa, placa, poste] = loaded.map((l) => prep(l.scene));
   await breathe();
   try { await document.fonts.load('850 100px Stencil'); } catch { /* fallback */ }
@@ -394,6 +396,10 @@ export async function createShop(scene: THREE.Scene, renderer: THREE.WebGLRender
   const noticeW = Math.min(1.75, open.w * 0.44), noticeH = noticeW * 1.28;
   const noticeC = new THREE.Vector3(xl + open.w * 0.3, open.bottom + openH * 0.53, doorZ + 0.06);
   const lockP = new THREE.Vector3(cx + open.w * 0.18, open.bottom + 0.16, doorZ + 0.08);
+  // the rule's poster (DOM, mapped; desktop): pasted on the left neighbour's wall beside the shop, over the old
+  // lambe-lambes there (their edges still show around it), under the canopy
+  const wallW = 2.8, wallH = 2.8;
+  const wallC = new THREE.Vector3(-halfF - 0.24 - wallW / 2, SIDE + 0.38 + wallH / 2, ZF - 0.25 + 0.01);
 
   // ---- the way in: clipping planes (set once, so no shader changes later)
   // the ground: what rises is cut at the sidewalk's top (it comes up out of it); the street and the sidewalk
@@ -470,7 +476,7 @@ export async function createShop(scene: THREE.Scene, renderer: THREE.WebGLRender
 
   return {
     group: shop, open, heightF, clock: clock.position.clone(), sign: sign.position.clone(),
-    notice: { c: noticeC, w: noticeW, h: noticeH }, lock: lockP, lampX: posteX,
+    notice: { c: noticeC, w: noticeW, h: noticeH }, wall: { c: wallC, w: wallW, h: wallH }, lock: lockP, lampX: posteX,
     set, setDial, setSign,
     /** The facade's bounds (for framing). */
     bounds: { left: -FACADE_W / 2, right: FACADE_W / 2, top: SIDE + heightF },

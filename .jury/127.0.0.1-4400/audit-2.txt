@@ -1,0 +1,4 @@
+
+5 pages crawled from http://127.0.0.1:4400/
+heaviest page /: ~893 KB | html 25 | JS 91 (gz) | CSS 20 (gz) | fonts 124 | images 632
+0 FAIL, 0 WARN
